@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import {
     setSelectedCategory,
@@ -17,6 +17,9 @@ import Detail from "./pages/detail";
 import SportsHome from "./pages/sports/SportsHome.tsx";
 import SportDetail from "./pages/sports/SportDetail";
 import Events from "./pages/events/events";
+import Esports from "./pages/events/esports";
+import XeCongNghe from "./pages/events/xe-cong-nghe";
+import EventDetailPage from "./pages/events/EventDetailPage";
 import { NewsItem } from "./types/types";
 import { FootBall } from "./config/football";
 import { getLiveCategoriesFromHomeRSS } from "./services/rssServices";
@@ -24,6 +27,7 @@ import { getLiveCategoriesFromHomeRSS } from "./services/rssServices";
 const AppContent: React.FC = () => {
     const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();
+    const location = useLocation();
     const { items: news, loading, selectedCategory, search, selectedArticle } = useSelector(
         (state: RootState) => state.news
     );
@@ -66,7 +70,9 @@ const AppContent: React.FC = () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    if (loading && news.length === 0) {
+    // Các trang Sự kiện tự tải dữ liệu riêng, không chờ tin bóng đá dùng chung
+    const isEventsRoute = location.pathname.startsWith("/su-kien");
+    if (loading && news.length === 0 && !isEventsRoute) {
         return (
             <div className="loading-container">
                 <div className="loading-spinner"></div>
@@ -119,12 +125,19 @@ const AppContent: React.FC = () => {
                 />
                 <Route
                     path="/su-kien"
-                    element={
-                        <Events
-                            search={search}
-                            onArticleClick={handleArticleClick}
-                        />
-                    }
+                    element={<Events search={search} />}
+                />
+                <Route
+                    path="/su-kien/esports"
+                    element={<Esports search={search} />}
+                />
+                <Route
+                    path="/su-kien/xe-cong-nghe"
+                    element={<XeCongNghe search={search} />}
+                />
+                <Route
+                    path="/su-kien/chi-tiet"
+                    element={<EventDetailPage />}
                 />
                 <Route
                     path="/chi-tiet"
