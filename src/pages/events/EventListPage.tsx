@@ -14,7 +14,7 @@ const STEP = 10;
 
 interface EventListPageProps {
     page: EventPageConfig;
-    search: string;   // từ khoá từ ô tìm kiếm ở header
+    search: string;
 }
 
 function dateLabel(pubDate: string | null): string {
@@ -30,8 +30,6 @@ const Picture: React.FC<{ article: EventArticle; fallbackClass: string }> = ({ a
     );
 
 // Trang danh mục của Sự kiện và Xe & Công nghệ.
-// Bố cục theo trang Sự kiện chuẩn: hero 1 lớn + 2 nhỏ, khung giới thiệu, widget lịch/BXH của giải,
-// danh sách "Tin mới nhất" và sidebar "Tin nổi bật".
 const EventListPage: React.FC<EventListPageProps> = ({ page, search }) => {
     const navigate = useNavigate();
     const { articles, failedFeeds, status, reload } = useEventNews(page.feeds);

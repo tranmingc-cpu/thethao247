@@ -1,4 +1,3 @@
-// "Bóng đá Việt Nam!" -> "bong da viet nam" (để tìm kiếm không phân biệt dấu, chữ hoa/thường)
 export function normalizeText(value: string): string {
     return value
         .toLowerCase()
@@ -9,7 +8,6 @@ export function normalizeText(value: string): string {
         .trim();
 }
 
-// "17 giờ", "5 phút", "2 ngày"; quá 7 ngày thì hiện ngày tháng
 export function relativeTime(pubDate: string | null, now: Date = new Date()): string {
     if (!pubDate) return "";
     const time = Date.parse(pubDate);
@@ -26,7 +24,6 @@ export function relativeTime(pubDate: string | null, now: Date = new Date()): st
     return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
 }
 
-// "00:20 - 09/11/2026"
 export function formatDateTime(pubDate: string | null): string {
     if (!pubDate) return "";
     const d = new Date(pubDate);
@@ -61,7 +58,7 @@ export function avatarColor(name: string): string {
     return AVATAR_COLORS[sum % AVATAR_COLORS.length];
 }
 
-// Đường dẫn trang chi tiết của Người 3 (bài được nhận diện theo địa chỉ gốc)
+// Đường dẫn trang chi tiết (bài được nhận diện theo địa chỉ gốc)
 export function detailPath(link: string): string {
     return "/su-kien/chi-tiet?url=" + encodeURIComponent(link);
 }

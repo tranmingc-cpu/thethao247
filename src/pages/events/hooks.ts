@@ -35,10 +35,10 @@ export function useEventNews(feeds: RssCategory[]) {
 }
 
 interface ListOptions {
-    initial: number;       // số bài ban đầu
-    step: number;          // mỗi lần tự tải thêm khi cuộn
-    autoSteps: number;     // số lần tự tải khi cuộn (0 = chỉ dùng nút "Xem thêm")
-    buttonStep: number;    // mỗi lần bấm "Xem thêm"
+    initial: number;
+    step: number;
+    autoSteps: number;
+    buttonStep: number;
 }
 
 // Hiển thị dần danh sách: tự tải thêm khi cuộn xuống cuối (vài lần), sau đó dùng nút "Xem thêm"

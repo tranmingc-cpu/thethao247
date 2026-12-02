@@ -1,17 +1,15 @@
 import { EVENTS } from "./events";
 import { RssCategory } from "../types/types";
 
-// Cấu hình 3 trang của Người 3. Danh sách feed lấy từ config/events.ts (sửa feed ở đó, không sửa ở đây).
-
 export type EventPageKey = "events" | "esports" | "xe-cong-nghe";
 
 export interface EventPageConfig {
     key: EventPageKey;
-    path: string;              // đường dẫn của trang
-    label: string;             // chữ trên thanh điều hướng con
+    path: string;
+    label: string;
     title: string;
     intro: string;
-    feeds: RssCategory[];      // các feed RSS của trang
+    feeds: RssCategory[];
 }
 
 function pick(slugs: string[]): RssCategory[] {
@@ -48,7 +46,6 @@ export const EVENT_PAGES: Record<EventPageKey, EventPageConfig> = {
 export const EVENT_PAGE_LIST: EventPageConfig[] = [EVENT_PAGES.events, EVENT_PAGES.esports, EVENT_PAGES["xe-cong-nghe"]];
 
 // Giới thiệu và widget lịch thi đấu / bảng xếp hạng của từng giải.
-// Chỉ khai báo khi đã biết đúng trang dữ liệu của giải. Không dùng chung URL giữa các giải.
 export interface EventWidget {
     title: string;
     url: string;

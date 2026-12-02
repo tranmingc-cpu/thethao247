@@ -1,5 +1,3 @@
-// Bóc nội dung đầy đủ của bài viết từ HTML trang gốc, chỉ giữ các thẻ an toàn.
-
 export interface ArticleBody {
     title: string;
     author: string;
@@ -7,8 +5,8 @@ export interface ArticleBody {
     html: string;
     textLength: number;
     imageCount: number;
-    publishedAt: string;   // ISO, "" nếu trang không có ngày
-    heroImage: string;     // ảnh bìa (og:image), "" nếu không có
+    publishedAt: string;
+    heroImage: string;
 }
 
 const DROP_SELECTOR = [
@@ -56,7 +54,7 @@ function countLongParagraphs(el: Element): number {
     return count;
 }
 
-// Bỏ script, quảng cáo, bình luận, tin liên quan... (khối có nhiều đoạn dài thì giữ lại)
+// Bỏ script, quảng cáo, bình luận, tin liên quan...
 function removeNoise(doc: Document): void {
     doc.querySelectorAll(DROP_SELECTOR).forEach((el) => el.remove());
     doc.querySelectorAll("[class], [id]").forEach((el) => {
@@ -72,7 +70,6 @@ function findContainer(doc: Document): Element | null {
         if (el && countLongParagraphs(el) >= 2) return el;
     }
 
-    // không có vùng quen thuộc: cho điểm khối cha của các đoạn văn
     const scores = new Map<Element, number>();
     doc.querySelectorAll("p").forEach((p) => {
         const len = textLength(p);
@@ -114,7 +111,6 @@ function resolveUrl(raw: string | null | undefined, base: string): string {
     }
 }
 
-// Ảnh tải lười: ảnh thật nằm trong data-src / data-original, src chỉ là ảnh giữ chỗ
 function imageSource(el: Element, base: string): string {
     for (const attr of ["data-original", "data-src", "data-lazy-src", "src"]) {
         const value = resolveUrl(el.getAttribute(attr), base);
@@ -124,7 +120,6 @@ function imageSource(el: Element, base: string): string {
     return resolveUrl(srcset.split(",")[0]?.trim().split(/\s+/)[0], base);
 }
 
-// Sao chép 1 node sang bản mới chỉ với thẻ cho phép (thẻ lạ thì bỏ vỏ, giữ chữ)
 function copyNode(node: Node, parent: Node, doc: Document, base: string, stats: Stats): void {
     if (node.nodeType === Node.TEXT_NODE) {
         parent.appendChild(doc.createTextNode(node.textContent || ""));

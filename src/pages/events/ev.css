@@ -1,6 +1,3 @@
-/* CSS riêng của Người 3: các trang Sự kiện, Esports, Xe & Công nghệ.
-   Tất cả class có tiền tố "ev-" (chung) hoặc "es-" (Esports, file esports.css) nên không đè lên CSS của người khác. */
-
 .ev-wrap {
     min-height: 60vh;
     background: #efefef;

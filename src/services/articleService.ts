@@ -1,15 +1,12 @@
 import { firstSuccess } from "./firstSuccess";
 
-// Tải HTML trang bài gốc của thethao247.
-// Các nguồn được gọi song song, nguồn nào trả về trang bài hợp lệ trước thì dùng ngay.
-
 const TIMEOUT_MS = 10000;
 const CACHE_LIMIT = 60;
 
 const PROXY_URLS: ((url: string) => string)[] = [
     (url) => {
         const u = new URL(url);
-        return "/api-rss" + u.pathname + u.search;   // proxy của Vite, giữ cả query string
+        return "/api-rss" + u.pathname + u.search;
     },
     (url) => "https://corsproxy.io/?url=" + encodeURIComponent(url),
     (url) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),

@@ -1,30 +1,26 @@
 import { RssCategory } from "../types/types";
 import { firstSuccess } from "./firstSuccess";
 
-// Service RSS riêng của Người 3 (không sửa service chung).
-// Khác service chung ở chỗ: báo được feed nào lỗi, giữ lại mọi chủ đề của 1 bài,
-// có cache, có tên tác giả, và tự thử proxy dự phòng khi proxy của Vite không có (ví dụ khi đã build).
-
 export interface EventArticle {
-    id: string;              // số sau chữ "d" trong link bài viết
+    id: string;
     title: string;
     link: string;
     image: string;
     description: string;
-    author: string;          // có thể rỗng nếu RSS không có
+    author: string;
     pubDate: string | null;
-    topics: string[];        // tên của mọi feed mà bài này xuất hiện
+    topics: string[];
 }
 
 export interface FeedLoadResult {
     articles: EventArticle[];
-    failedFeeds: string[];   // tên các feed không tải được
+    failedFeeds: string[];
 }
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 8000;
 
-// Cách gọi RSS lần lượt: proxy của Vite (khi chạy npm run dev), rồi các proxy công cộng
+// Cách gọi RSS lần lượt: proxy của Vite, rồi các proxy công cộng
 const PROXY_URLS: ((rssUrl: string) => string)[] = [
     (url) => "/api-rss" + new URL(url).pathname,
     (url) => "https://corsproxy.io/?url=" + encodeURIComponent(url),
@@ -48,7 +44,6 @@ async function fetchText(url: string): Promise<string> {
     }
 }
 
-// .../nhan-dinh-c180-d443342.html -> "443342" (không có mã d... thì dùng link)
 export function getArticleId(link: string): string {
     const match = link.match(/-d(\d+)(?:\.html)?(?:[?#].*)?$/);
     return match ? match[1] : link;
@@ -66,7 +61,6 @@ function textOf(item: Element, tag: string): string {
     return item.getElementsByTagName(tag)[0]?.textContent?.trim() || "";
 }
 
-// Đọc XML RSS thành danh sách bài. Trả về null nếu XML bị lỗi cú pháp.
 export function parseEventFeed(xmlText: string, feed: RssCategory): EventArticle[] | null {
     const parser = new DOMParser();
     const xml = parser.parseFromString(xmlText, "text/xml");
@@ -129,7 +123,7 @@ function loadOneFeed(feed: RssCategory, force: boolean): Promise<EventArticle[]>
 }
 
 // Tải nhiều feed song song. Feed nào lỗi thì ghi vào failedFeeds, các feed còn lại vẫn dùng được.
-// Bài nằm trong nhiều feed chỉ xuất hiện 1 lần nhưng giữ đủ các chủ đề (topics).
+// Bài nằm trong nhiều feed chỉ xuất hiện 1 lần nhưng giữ đủ các chủ đề.
 export async function loadEventFeeds(feeds: RssCategory[], force = false): Promise<FeedLoadResult> {
     const results = await Promise.allSettled(feeds.map((feed) => loadOneFeed(feed, force)));
     const merged = new Map<string, EventArticle>();
