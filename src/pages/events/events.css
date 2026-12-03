@@ -44,9 +44,9 @@
 .events-hero-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .events-hero-small { min-width: 0; aspect-ratio: 16 / 9; height: auto; }
 .events-hero-overlay, .events-small-overlay { position: absolute; inset: auto 0 0; padding: 22px 18px 16px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.88)); }
-.events-hero-overlay h2 { font-size: 22px; line-height: 1.35; margin: 8px 0; }
+.events-hero-overlay h2 { font-size: 28px; line-height: 1.3; margin: 10px 0; }
 .events-small-overlay { padding: 12px; }
-.events-small-overlay h3 { font-size: 15px; line-height: 1.35; margin: 5px 0; }
+.events-small-overlay h3 { font-size: 17px; line-height: 1.35; margin: 6px 0; }
 .events-hero-overlay time, .events-small-overlay time { color: #dce5ef; font-size: 11px; }
 .events-tag { display: inline-block; color: #0879b7; background: #e3f4ff; border-radius: 3px; padding: 4px 8px; font-size: 11px; font-weight: 700; }
 .events-info-panel { padding: 16px 18px; margin: 0 0 22px; background: #f4faff; border: 1px solid #d9edf9; border-radius: 7px; }
@@ -59,13 +59,13 @@
 .events-subheading { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e5edf3; padding-bottom: 10px; margin-bottom: 4px; }
 .events-subheading h2, .events-sidebar-card h2 { margin: 0; font-size: 17px; color: #172b43; }
 .events-subheading span { color: #8492a6; font-size: 12px; }
-.events-list-item { display: flex; gap: 15px; padding: 15px 0; border-bottom: 1px solid #edf1f5; cursor: pointer; }
-.events-list-image { flex: 0 0 190px; height: 116px; border-radius: 6px; overflow: hidden; background: #edf3f7; }
+.events-list-item { display: flex; gap: 20px; padding: 22px 0; border-bottom: 1px solid #dfe7ef; cursor: pointer; }
+.events-list-image { flex: 0 0 230px; height: 140px; border-radius: 6px; overflow: hidden; background: #edf3f7; }
 .events-list-image img { width: 100%; height: 100%; object-fit: cover; }
 .events-list-content { min-width: 0; }
-.events-list-content h3 { margin: 7px 0 5px; font-size: 17px; line-height: 1.35; color: #172033; }
+.events-list-content h3 { margin: 9px 0 8px; font-size: 21px; line-height: 1.35; color: #172033; }
 .events-list-item:hover h3 { color: #0788c9; }
-.events-list-content p { margin: 0 0 7px; color: #65758b; font-size: 13px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.events-list-content p { margin: 0 0 9px; color: #65758b; font-size: 15px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .events-list-content time { color: #98a4b3; font-size: 11px; }
 .events-sidebar { display: flex; flex-direction: column; gap: 16px; }
 .events-sidebar-card { border: 1px solid #e6edf3; border-radius: 7px; padding: 15px; background: #fff; }

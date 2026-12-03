@@ -1,0 +1,290 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { EVENT_PAGE_LIST } from "../../config/eventPages";
+import { fetchArticleHtml } from "../../services/articleService";
+import { ArticleBody, parseArticleHtml } from "../../services/articleExtract";
+import { EventArticle, loadEventFeeds } from "../../services/eventRssService";
+import { getCurrentUser } from "../../services/authService";
+import { isFavorite, toggleFavorite } from "../../services/favoriteService";
+import { NewsItem, RssCategory } from "../../types/types";
+import { authorInitial, avatarColor, detailPath, formatDateTime } from "./utils";
+import "./detail.css";
+
+type ArticleState = Partial<EventArticle>;
+
+const ALL_FEEDS: RssCategory[] = EVENT_PAGE_LIST
+    .flatMap((page) => page.feeds)
+    .filter((feed, index, list) => list.findIndex((f) => f.slug === feed.slug) === index);
+
+// Trang danh mục tương ứng với chuyên mục của bài
+function pageForTopic(topic: string): string {
+    if (topic === "Esports") return "/su-kien/esports";
+    if (topic === "Xe" || topic === "Công nghệ") return "/su-kien/xe-cong-nghe";
+    return "/su-kien";
+}
+
+type Status = "loading" | "ready" | "error";
+
+const EventDetailPage: React.FC = () => {
+    const [params] = useSearchParams();
+    const location = useLocation();
+    const url = params.get("url") || "";
+    const state = (location.state as ArticleState | null) ?? null;
+    const currentUser = getCurrentUser();
+
+    const [body, setBody] = useState<ArticleBody | null>(null);
+    const [status, setStatus] = useState<Status>("loading");
+    const [pool, setPool] = useState<EventArticle[]>([]);
+    const [copied, setCopied] = useState<boolean>(false);
+    const [saved, setSaved] = useState<boolean>(false);
+
+    // mở bài khác thì cuộn lên đầu và tải lại nội dung
+    useEffect(() => {
+        window.scrollTo(0, 0);
+        if (url === "") {
+            setStatus("error");
+            return;
+        }
+        let alive = true;
+        setStatus("loading");
+        setBody(null);
+        fetchArticleHtml(url)
+            .then((html) => {
+                if (!alive) return;
+                const parsed = parseArticleHtml(html, url);
+                setBody(parsed);
+                setStatus(parsed.textLength >= 300 ? "ready" : "error");
+            })
+            .catch(() => {
+                if (alive) setStatus("error");
+            });
+        return () => {
+            alive = false;
+        };
+    }, [url]);
+
+    useEffect(() => {
+        if (status === "loading") return;
+        let alive = true;
+        loadEventFeeds(ALL_FEEDS)
+            .then(({ articles }) => {
+                if (alive) setPool(articles);
+            })
+            .catch(() => {
+                if (alive) setPool([]);
+            });
+        return () => {
+            alive = false;
+        };
+    }, [url, status]);
+
+    useEffect(() => {
+        setSaved(url !== "" && isFavorite(url, currentUser?.id));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [url]);
+
+    const currentId = state?.id ?? "";
+    const topics = state?.topics ?? [];
+
+    const others = useMemo(
+        () => pool.filter((a) => a.link !== url && a.id !== currentId),
+        [pool, url, currentId]
+    );
+    // tin liên quan: cùng chủ đề trước, thiếu thì lấy tin mới nhất
+    const related = useMemo(() => {
+        const sameTopic = others.filter((a) => a.topics.some((t) => topics.includes(t)));
+        return (sameTopic.length >= 6 ? sameTopic : others).slice(0, 7);
+    }, [others, topics]);
+    const teaser = related[0];
+    const cards = related.slice(1, 7);
+    const trending = others.slice(0, 5);
+    const latest = others.slice(0, 4);
+
+    if (url === "") {
+        return (
+            <div className="dt-wrap">
+                <div className="dt-container">
+                    <p className="dt-state">Thiếu địa chỉ bài viết.</p>
+                    <Link to="/su-kien">← Về trang Sự kiện</Link>
+                </div>
+            </div>
+        );
+    }
+
+    const title = body?.title || state?.title || (status === "loading" ? "Đang tải..." : "Bài viết");
+    const author = body?.author || state?.author || "";
+    const lead = body?.lead || state?.description || "";
+    const pubDate = body?.publishedAt || state?.pubDate || null;
+    const cover = body?.heroImage || state?.image || "";
+    const showCover = cover !== "" && !(body !== null && body.html.includes(cover));
+    const topic = topics[0] || "Sự kiện";
+
+    const fbLink = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
+    const xLink = "https://twitter.com/intent/tweet?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(title);
+
+    const toggleSave = () => {
+        const item: NewsItem = {
+            id: url,
+            title,
+            image: cover,
+            description: lead,
+            link: url,
+            category: topic,
+            pubDate,
+        };
+        setSaved(toggleFavorite(item, currentUser?.id));
+    };
+
+    const copyLink = async () => {
+        try {
+            await navigator.clipboard.writeText(url);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1800);
+        } catch {
+
+        }
+    };
+
+    return (
+        <div className="dt-wrap">
+            <div className="dt-container">
+                <nav className="dt-breadcrumb">
+                    <Link to="/">Trang chủ</Link> <span>›</span> <Link to={pageForTopic(topic)}>{topic}</Link>{" "}
+                    <span>›</span> Tin tức
+                </nav>
+
+                <div className="dt-layout">
+                    <div className="dt-col-main">
+                        <article className="dt-main">
+                            <div className="dt-top">
+                                <span className="dt-category-tag">{topic}</span>
+                                <button type="button" className={saved ? "dt-save saved" : "dt-save"} onClick={toggleSave}>
+                                    {saved ? "Đã lưu trang này" : "Lưu vào yêu thích"}
+                                </button>
+                            </div>
+
+                            <h1 className="dt-title">{title}</h1>
+                            <div className="dt-meta">
+                                {author !== "" && (
+                                    <span className="dt-author">
+                                        <span className="dt-avatar" style={{ background: avatarColor(author) }}>
+                                            {authorInitial(author)}
+                                        </span>
+                                        {author}
+                                    </span>
+                                )}
+                                {pubDate && <time>{formatDateTime(pubDate)}</time>}
+                            </div>
+
+                            {lead !== "" && <p className="dt-lead">{lead}</p>}
+                            {showCover && (
+                                <figure className="dt-figure">
+                                    <img src={cover} alt={title} referrerPolicy="no-referrer" />
+                                </figure>
+                            )}
+
+                            {status === "loading" && <p className="dt-state">Đang tải nội dung bài...</p>}
+                            {status === "ready" && body !== null && (
+                                <div className="dt-body" dangerouslySetInnerHTML={{ __html: body.html }} />
+                            )}
+                            {status === "error" && (
+                                <div className="dt-notice">
+                                    Chưa lấy được toàn bộ nội dung bài. Trang vẫn hiển thị tiêu đề và phần giới thiệu từ RSS,
+                                    không thay bằng nội dung tự tạo.{" "}
+                                    <a href={url} target="_blank" rel="noreferrer">Đọc bài gốc trên thethao247 ↗</a>
+                                </div>
+                            )}
+
+                            <div className="dt-share">
+                                <span>Chia sẻ:</span>
+                                <a href={fbLink} target="_blank" rel="noreferrer">Facebook</a>
+                                <a href={xLink} target="_blank" rel="noreferrer">X</a>
+                                <button type="button" onClick={copyLink}>
+                                    {copied ? "Đã chép link" : "Sao chép link"}
+                                </button>
+                            </div>
+                        </article>
+
+                        {teaser && (
+                            <section className="dt-teaser">
+                                <Link className="dt-teaser-thumb" to={detailPath(teaser.link)} state={teaser}>
+                                    {teaser.image !== "" ? <img src={teaser.image} alt={teaser.title} /> : <span>247</span>}
+                                </Link>
+                                <div className="dt-teaser-info">
+                                    <span className="dt-kicker">TIN LIÊN QUAN</span>
+                                    <h3>{teaser.title}</h3>
+                                    <p>{teaser.description || "Tin mới nhất cùng chuyên mục."}</p>
+                                    <Link className="dt-teaser-more" to={detailPath(teaser.link)} state={teaser}>
+                                        Xem thêm
+                                    </Link>
+                                </div>
+                            </section>
+                        )}
+
+                        <section className="dt-comments">
+                            <h3>Ý kiến bạn đọc</h3>
+                            <textarea aria-label="Nội dung bình luận" placeholder="Mời bạn để lại bình luận..." rows={3} disabled />
+                            <div className="dt-comment-foot">
+                                <span>Vui lòng đăng nhập để tham gia bình luận.</span>
+                                <button type="button" disabled>Gửi bình luận</button>
+                            </div>
+                        </section>
+
+                        {cards.length > 0 && (
+                            <section className="dt-cards-section">
+                                <h2>Nội dung liên quan</h2>
+                                <div className="dt-cards">
+                                    {cards.map((a) => (
+                                        <Link key={a.id} className="dt-card" to={detailPath(a.link)} state={a}>
+                                            <div className="dt-card-img">
+                                                {a.image !== "" ? <img src={a.image} alt={a.title} /> : <span>247</span>}
+                                            </div>
+                                            <h3>{a.title}</h3>
+                                            <small>{formatDateTime(a.pubDate)}</small>
+                                        </Link>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+                    </div>
+
+                    <aside className="dt-side">
+                        <section className="dt-side-card">
+                            <h3 className="dt-side-title">Tin nổi bật</h3>
+                            <ol className="dt-trend">
+                                {trending.map((a, index) => (
+                                    <li key={a.id}>
+                                        <b>{String(index + 1).padStart(2, "0")}</b>
+                                        <div>
+                                            <Link to={detailPath(a.link)} state={a}>{a.title}</Link>
+                                            <span>
+                                                {a.topics[0] || "Tin tức"} - {formatDateTime(a.pubDate)}
+                                            </span>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ol>
+                        </section>
+
+                        <section className="dt-side-card">
+                            <h3 className="dt-side-title">Mới nhất</h3>
+                            {latest.map((a) => (
+                                <Link key={a.id} className="dt-latest-item" to={detailPath(a.link)} state={a}>
+                                    <span className="dt-latest-thumb">
+                                        {a.image !== "" ? <img src={a.image} alt={a.title} /> : <span>247</span>}
+                                    </span>
+                                    <span>
+                                        <span className="dt-latest-title">{a.title}</span>
+                                        <span className="dt-latest-meta">{formatDateTime(a.pubDate)}</span>
+                                    </span>
+                                </Link>
+                            ))}
+                        </section>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default EventDetailPage;
