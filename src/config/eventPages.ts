@@ -45,7 +45,6 @@ export const EVENT_PAGES: Record<EventPageKey, EventPageConfig> = {
 
 export const EVENT_PAGE_LIST: EventPageConfig[] = [EVENT_PAGES.events, EVENT_PAGES.esports, EVENT_PAGES["xe-cong-nghe"]];
 
-// Giới thiệu và widget lịch thi đấu / bảng xếp hạng của từng giải.
 export interface EventWidget {
     title: string;
     url: string;
@@ -79,7 +78,6 @@ export const EVENT_WIDGETS: Record<string, EventWidget[]> = {
     ],
 };
 
-// Bài thuộc chuyên mục U17 bị trộn vào feed Asian Cup: loại bỏ
 export function isWrongArticle(article: { topics: string[]; link: string }): boolean {
     return article.topics.includes("Asian Cup") && article.link.toLowerCase().includes("/u17-asian-cup/");
 }

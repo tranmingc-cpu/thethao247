@@ -13,7 +13,6 @@ const PROXY_URLS: ((url: string) => string)[] = [
     (url) => "https://proxy.cors.dev/" + url,
 ];
 
-// Trang thử thách của Cloudflare (bị chặn, không phải bài báo)
 const CHALLENGE_RE = /cf-chl|challenge-platform|Just a moment\.\.\.|Attention Required!/i;
 
 const cache = new Map<string, Promise<string>>();

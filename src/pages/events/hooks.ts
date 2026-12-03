@@ -4,7 +4,6 @@ import { EventArticle, loadEventFeeds } from "../../services/eventRssService";
 
 type Status = "loading" | "ready" | "error";
 
-// Tải các feed của 1 trang. Có ít nhất 1 feed tải được là hiện bài; feed lỗi được báo riêng.
 export function useEventNews(feeds: RssCategory[]) {
     const [articles, setArticles] = useState<EventArticle[]>([]);
     const [failedFeeds, setFailedFeeds] = useState<string[]>([]);
@@ -41,7 +40,6 @@ interface ListOptions {
     buttonStep: number;
 }
 
-// Hiển thị dần danh sách: tự tải thêm khi cuộn xuống cuối (vài lần), sau đó dùng nút "Xem thêm"
 export function useProgressiveList(total: number, options: ListOptions) {
     const { initial, step, autoSteps, buttonStep } = options;
     const [count, setCount] = useState<number>(initial);
@@ -52,7 +50,6 @@ export function useProgressiveList(total: number, options: ListOptions) {
     const hasMore = count < total;
     const autoMode = hasObserver && autoLoads < autoSteps;
 
-    // đổi bộ lọc / dữ liệu thì quay về đầu danh sách
     useEffect(() => {
         setCount(initial);
         setAutoLoads(0);

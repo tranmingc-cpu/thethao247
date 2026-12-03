@@ -13,7 +13,6 @@
     background: #fff;
 }
 
-/* ----- thanh điều hướng giữa 3 trang ----- */
 .ev-subnav {
     display: flex;
     flex-wrap: wrap;
@@ -33,12 +32,12 @@
 }
 
 .ev-subnav-link:hover {
-    border-color: var(--primary, #c8102e);
+    border-color: var(--primary, #0284c7);
 }
 
 .ev-subnav-link.active {
-    border-color: var(--primary, #c8102e);
-    background: var(--primary, #c8102e);
+    border-color: var(--primary, #0284c7);
+    background: var(--primary, #0284c7);
     color: #fff;
 }
 
@@ -54,7 +53,6 @@
     color: #666;
 }
 
-/* ----- nút lọc ----- */
 .ev-chips {
     display: flex;
     flex-wrap: wrap;
@@ -76,12 +74,12 @@
 }
 
 .ev-chip:hover {
-    border-color: var(--primary, #c8102e);
+    border-color: var(--primary, #0284c7);
 }
 
 .ev-chip.active {
-    border-color: var(--primary, #c8102e);
-    background: var(--primary, #c8102e);
+    border-color: var(--primary, #0284c7);
+    background: var(--primary, #0284c7);
     color: #fff;
 }
 
@@ -90,7 +88,6 @@
     opacity: 0.75;
 }
 
-/* ----- sắp xếp, phân loại ----- */
 .ev-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -124,7 +121,6 @@
     color: #666;
 }
 
-/* ----- danh sách bài ----- */
 .ev-section {
     display: flex;
     flex-direction: column;
@@ -136,7 +132,7 @@
     gap: 10px;
     margin: 14px 0 4px;
     padding-left: 10px;
-    border-left: 4px solid var(--primary, #c8102e);
+    border-left: 4px solid var(--primary, #0284c7);
     font-size: 18px;
 }
 
@@ -240,7 +236,6 @@
     color: #333;
 }
 
-/* ----- trạng thái ----- */
 .ev-state {
     padding: 50px 0;
     text-align: center;

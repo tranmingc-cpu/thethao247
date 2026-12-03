@@ -20,7 +20,6 @@ export interface FeedLoadResult {
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 8000;
 
-// Cách gọi RSS lần lượt: proxy của Vite, rồi các proxy công cộng
 const PROXY_URLS: ((rssUrl: string) => string)[] = [
     (url) => "/api-rss" + new URL(url).pathname,
     (url) => "https://corsproxy.io/?url=" + encodeURIComponent(url),
@@ -49,7 +48,6 @@ export function getArticleId(link: string): string {
     return match ? match[1] : link;
 }
 
-// Nâng ảnh thumbnail nhỏ thành ảnh lớn hơn
 function getHighResImage(url: string): string {
     if (!url) return "";
     return url
@@ -110,7 +108,6 @@ async function downloadFeed(feed: RssCategory): Promise<EventArticle[]> {
     }
 }
 
-// Cache theo địa chỉ feed
 const cache = new Map<string, { time: number; promise: Promise<EventArticle[]> }>();
 
 function loadOneFeed(feed: RssCategory, force: boolean): Promise<EventArticle[]> {
@@ -122,8 +119,6 @@ function loadOneFeed(feed: RssCategory, force: boolean): Promise<EventArticle[]>
     return promise;
 }
 
-// Tải nhiều feed song song. Feed nào lỗi thì ghi vào failedFeeds, các feed còn lại vẫn dùng được.
-// Bài nằm trong nhiều feed chỉ xuất hiện 1 lần nhưng giữ đủ các chủ đề.
 export async function loadEventFeeds(feeds: RssCategory[], force = false): Promise<FeedLoadResult> {
     const results = await Promise.allSettled(feeds.map((feed) => loadOneFeed(feed, force)));
     const merged = new Map<string, EventArticle>();

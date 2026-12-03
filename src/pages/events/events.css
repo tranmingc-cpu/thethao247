@@ -35,7 +35,6 @@
 .events-section-heading { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0788c9; margin-bottom: 18px; padding-bottom: 10px; }
 .events-section-heading h1 { margin: 0; font-size: 22px; text-transform: uppercase; color: #0788c9; font-weight: 800; }
 .events-section-heading span { color: #718096; font-size: 13px; white-space: nowrap; }
-/* Tin nổi bật: một bài lớn phía trên, hai bài nhỏ nằm dưới và phủ kín chiều ngang. */
 .events-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 24px; }
 .events-hero-main, .events-hero-small { position: relative; overflow: hidden; border-radius: 7px; background: #172033; cursor: pointer; }
 .events-hero-main { width: 100%; aspect-ratio: 16 / 9; height: auto; }
@@ -100,7 +99,6 @@
 }
 
 
-/* Khối lịch thi đấu / kết quả / bảng thành tích đặt giữa luồng tin chính */
 .events-widgets-section {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -148,7 +146,6 @@
     background: #fff;
 }
 
-/* BXH U23 có nội dung ngắn hơn Asian Cup, nên dùng khung thấp hơn. */
 .events-widget-card iframe.events-widget-iframe-compact {
     height: 270px;
     min-height: 270px;

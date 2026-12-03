@@ -16,7 +16,6 @@ const ALL_FEEDS: RssCategory[] = EVENT_PAGE_LIST
     .flatMap((page) => page.feeds)
     .filter((feed, index, list) => list.findIndex((f) => f.slug === feed.slug) === index);
 
-// Trang danh mục tương ứng với chuyên mục của bài
 function pageForTopic(topic: string): string {
     if (topic === "Esports") return "/su-kien/esports";
     if (topic === "Xe" || topic === "Công nghệ") return "/su-kien/xe-cong-nghe";
@@ -38,7 +37,6 @@ const EventDetailPage: React.FC = () => {
     const [copied, setCopied] = useState<boolean>(false);
     const [saved, setSaved] = useState<boolean>(false);
 
-    // mở bài khác thì cuộn lên đầu và tải lại nội dung
     useEffect(() => {
         window.scrollTo(0, 0);
         if (url === "") {
@@ -90,7 +88,6 @@ const EventDetailPage: React.FC = () => {
         () => pool.filter((a) => a.link !== url && a.id !== currentId),
         [pool, url, currentId]
     );
-    // tin liên quan: cùng chủ đề trước, thiếu thì lấy tin mới nhất
     const related = useMemo(() => {
         const sameTopic = others.filter((a) => a.topics.some((t) => topics.includes(t)));
         return (sameTopic.length >= 6 ? sameTopic : others).slice(0, 7);
