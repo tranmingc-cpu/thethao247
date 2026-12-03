@@ -643,6 +643,8 @@ button {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     border-bottom: 2px solid var(--primary);
     padding-bottom: 6px;
     margin-bottom: 12px;
@@ -656,6 +658,7 @@ button {
 
 .widget-tab-buttons {
     display: flex;
+    flex-wrap: wrap;
     gap: 4px;
     background: #f1f5f9;
     padding: 2px;
@@ -791,6 +794,25 @@ button {
     font-weight: 700;
     color: #0369a1;
     flex-shrink: 0;
+}
+
+.widget-footer-link {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed #e2e8f0;
+    text-align: right;
+}
+
+.widget-footer-link a {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.widget-footer-link a:hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
 }
 
 .no-image {

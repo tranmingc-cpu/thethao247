@@ -46,7 +46,6 @@ const SportDetail: React.FC<SportDetailProps> = ({ search, onArticleClick }) => 
         );
     }, [news, search]);
 
-    // Bài nổi bật: 4 bài mới nhất có ảnh (news đã sort mới nhất)
     const featured = useMemo(() => filtered.filter((i) => i.image).slice(0, 4), [filtered]);
     const featuredIds = new Set(featured.map((i) => i.id));
     const rest = filtered.filter((i) => !featuredIds.has(i.id));

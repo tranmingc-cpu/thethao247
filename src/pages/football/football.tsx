@@ -12,41 +12,55 @@ interface FootballProps {
 }
 const STANDINGS_DATA = {
     epl: [
-        { rank: 1, team: "Liverpool", badge: "LIV", played: 28, points: 64 },
-        { rank: 2, team: "Arsenal", badge: "ARS", played: 28, points: 58 },
-        { rank: 3, team: "Man City", badge: "MCI", played: 28, points: 55 },
-        { rank: 4, team: "Chelsea", badge: "CHE", played: 28, points: 49 },
-        { rank: 5, team: "Newcastle", badge: "NEW", played: 28, points: 47 }
+        { rank: 1, team: "Liverpool", badge: "LIV", played: 28, gd: "+39", points: 64 },
+        { rank: 2, team: "Arsenal", badge: "ARS", played: 28, gd: "+30", points: 58 },
+        { rank: 3, team: "Man City", badge: "MCI", played: 28, gd: "+24", points: 55 },
+        { rank: 4, team: "Chelsea", badge: "CHE", played: 28, gd: "+18", points: 49 },
+        { rank: 5, team: "Newcastle", badge: "NEW", played: 28, gd: "+14", points: 47 },
+        { rank: 6, team: "Aston Villa", badge: "AVL", played: 28, gd: "+9", points: 45 }
     ],
     laliga: [
-        { rank: 1, team: "Barcelona", badge: "BAR", played: 27, points: 61 },
-        { rank: 2, team: "Real Madrid", badge: "RMA", played: 27, points: 58 },
-        { rank: 3, team: "Atletico", badge: "ATM", played: 27, points: 54 },
-        { rank: 4, team: "Villarreal", badge: "VIL", played: 27, points: 48 },
-        { rank: 5, team: "Athletic Club", badge: "ATH", played: 27, points: 46 }
+        { rank: 1, team: "Barcelona", badge: "BAR", played: 27, gd: "+45", points: 61 },
+        { rank: 2, team: "Real Madrid", badge: "RMA", played: 27, gd: "+32", points: 58 },
+        { rank: 3, team: "Atletico", badge: "ATM", played: 27, gd: "+27", points: 54 },
+        { rank: 4, team: "Villarreal", badge: "VIL", played: 27, gd: "+14", points: 48 },
+        { rank: 5, team: "Athletic Club", badge: "ATH", played: 27, gd: "+16", points: 46 },
+        { rank: 6, team: "Real Betis", badge: "BET", played: 27, gd: "+6", points: 41 }
     ],
     vleague: [
-        { rank: 1, team: "Thép Xanh Nam Định", badge: "NĐ", played: 15, points: 35 },
-        { rank: 2, team: "Hà Nội FC", badge: "HN", played: 15, points: 30 },
-        { rank: 3, team: "CAHN", badge: "CA", played: 15, points: 28 },
-        { rank: 4, team: "Thể Công Viettel", badge: "TC", played: 15, points: 26 },
-        { rank: 5, team: "Bình Dương", badge: "BD", played: 15, points: 24 }
+        { rank: 1, team: "Thép Xanh Nam Định", badge: "NĐ", played: 15, gd: "+16", points: 35 },
+        { rank: 2, team: "Hà Nội FC", badge: "HN", played: 15, gd: "+10", points: 30 },
+        { rank: 3, team: "CAHN", badge: "CA", played: 15, gd: "+9", points: 28 },
+        { rank: 4, team: "Thể Công Viettel", badge: "TC", played: 15, gd: "+7", points: 26 },
+        { rank: 5, team: "Bình Dương", badge: "BD", played: 15, gd: "+5", points: 24 },
+        { rank: 6, team: "Thanh Hóa", badge: "TH", played: 15, gd: "+4", points: 23 }
+    ],
+    ucl: [
+        { rank: 1, team: "Liverpool", badge: "LIV", played: 8, gd: "+12", points: 21 },
+        { rank: 2, team: "Barcelona", badge: "BAR", played: 8, gd: "+15", points: 19 },
+        { rank: 3, team: "Arsenal", badge: "ARS", played: 8, gd: "+13", points: 19 },
+        { rank: 4, team: "Inter Milan", badge: "INT", played: 8, gd: "+10", points: 19 },
+        { rank: 5, team: "Atletico", badge: "ATM", played: 8, gd: "+8", points: 18 },
+        { rank: 6, team: "Bayer Leverkusen", badge: "B04", played: 8, gd: "+8", points: 16 }
     ]
 };
 
 const MATCHES_DATA = {
     today: [
-        { league: "V-League", time: "18:00", home: "Hà Nội FC", away: "CAHN", status: "19:15", score: "VS" },
+        { league: "V-League", time: "18:00", home: "Hà Nội FC", away: "CAHN", status: "Sắp đấu", score: "VS" },
+        { league: "V-League", time: "19:15", home: "Thép Xanh Nam Định", away: "Thể Công Viettel", status: "Sắp đấu", score: "VS" },
         { league: "Ngoại Hạng Anh", time: "19:30", home: "Arsenal", away: "Chelsea", status: "Sắp đấu", score: "VS" },
         { league: "La Liga", time: "22:15", home: "Real Madrid", away: "Sevilla", status: "Sắp đấu", score: "VS" }
     ],
     tomorrow: [
         { league: "Cúp C1", time: "03:00", home: "Bayern Munich", away: "PSG", status: "Ngày mai", score: "VS" },
+        { league: "Cúp C1", time: "03:00", home: "Inter Milan", away: "Atletico", status: "Ngày mai", score: "VS" },
         { league: "Ngoại Hạng Anh", time: "21:00", home: "Liverpool", away: "Man City", status: "Ngày mai", score: "VS" }
     ],
     yesterday: [
         { league: "Ngoại Hạng Anh", time: "FT", home: "Man United", away: "Tottenham", status: "Kết thúc", score: "2 - 1" },
-        { league: "La Liga", time: "FT", home: "Barcelona", away: "Valencia", status: "Kết thúc", score: "3 - 0" }
+        { league: "La Liga", time: "FT", home: "Barcelona", away: "Valencia", status: "Kết thúc", score: "3 - 0" },
+        { league: "V-League", time: "FT", home: "Bình Dương", away: "Thanh Hóa", status: "Kết thúc", score: "1 - 1" }
     ]
 };
 
@@ -59,7 +73,7 @@ const Football: React.FC<FootballProps> = ({
                                            }) => {
     const [visibleCount, setVisibleCount] = useState<number>(10);
     const [sortBy, setSortBy] = useState<'latest' | 'oldest'>('latest');
-    const [activeLeagueTab, setActiveLeagueTab] = useState<'epl' | 'laliga' | 'vleague'>('epl');
+    const [activeLeagueTab, setActiveLeagueTab] = useState<'epl' | 'laliga' | 'vleague' | 'ucl'>('epl');
     const [activeMatchTab, setActiveMatchTab] = useState<'today' | 'tomorrow' | 'yesterday'>('today');
 
     useEffect(() => {
@@ -353,6 +367,13 @@ const Football: React.FC<FootballProps> = ({
                                     >
                                         V-League
                                     </button>
+                                    <button
+                                        type="button"
+                                        className={`widget-tab-btn ${activeLeagueTab === 'ucl' ? 'active' : ''}`}
+                                        onClick={() => setActiveLeagueTab('ucl')}
+                                    >
+                                        Cúp C1
+                                    </button>
                                 </div>
                             </div>
                             <table className="widget-table">
@@ -361,6 +382,7 @@ const Football: React.FC<FootballProps> = ({
                                     <th>#</th>
                                     <th>Đội</th>
                                     <th>Trận</th>
+                                    <th>HS</th>
                                     <th>Đ</th>
                                 </tr>
                                 </thead>
@@ -372,11 +394,17 @@ const Football: React.FC<FootballProps> = ({
                                             <span className="team-badge">{row.badge}</span> {row.team}
                                         </td>
                                         <td>{row.played}</td>
+                                        <td>{row.gd}</td>
                                         <td><strong>{row.points}</strong></td>
                                     </tr>
                                 ))}
                                 </tbody>
                             </table>
+                            <div className="widget-footer-link">
+                                <a href="https://thethao247.vn/bang-xep-hang-bong-da-c34/" target="_blank" rel="noreferrer">
+                                    Xem bảng xếp hạng đầy đủ ↗
+                                </a>
+                            </div>
                         </div>
 
                         <div className="sidebar-card">
@@ -411,7 +439,7 @@ const Football: React.FC<FootballProps> = ({
                                     <div key={idx} className="match-item-card">
                                         <div className="match-item-header">
                                             <span>{m.league}</span>
-                                            <span>{m.time}</span>
+                                            <span>{m.time} • {m.status}</span>
                                         </div>
                                         <div className="match-item-teams">
                                             <span className="match-team home">{m.home}</span>
@@ -422,6 +450,11 @@ const Football: React.FC<FootballProps> = ({
                                         </div>
                                     </div>
                                 ))}
+                            </div>
+                            <div className="widget-footer-link">
+                                <a href="https://thethao247.vn/lich-thi-dau-bong-da-c32/" target="_blank" rel="noreferrer">
+                                    Xem lịch thi đấu & kết quả đầy đủ ↗
+                                </a>
                             </div>
                         </div>
                     </aside>
