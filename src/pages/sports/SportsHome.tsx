@@ -44,6 +44,11 @@ const SportsHome: React.FC<SportsProps> = ({ search, onArticleClick }) => {
         return result;
     }, [news, selectedSport, search, sortBy]);
 
+    const featured = useMemo(
+        () => filteredNews.filter((i) => i.image).slice(0, 4),
+        [filteredNews]
+    );
+
     function formatDate(date: string | null) {
         if (!date) return 'Vừa xong';
         try {
@@ -124,6 +129,33 @@ const SportsHome: React.FC<SportsProps> = ({ search, onArticleClick }) => {
                         Kết quả tìm kiếm cho: <strong>"{search}"</strong> (Tìm thấy <strong>{filteredNews.length}</strong> bài viết)
                     </span>
                 </div>
+            )}
+
+            {featured.length > 0 && (
+                <section style={{ marginBottom: 24 }}>
+                    <div className="block-heading">
+                        <h2 className="block-title">Tin nổi bật</h2>
+                    </div>
+                    <div className="quick-strip" style={{ gridTemplateColumns: 'repeat(4, 1fr)', marginBottom: 0 }}>
+                        {featured.map((item) => (
+                            <article
+                                className="strip-card"
+                                key={item.id}
+                                style={{ cursor: 'pointer' }}
+                                onClick={() => onArticleClick(item)}
+                            >
+                                <div className="strip-thumb">
+                                    <img src={item.image} alt={item.title} referrerPolicy="no-referrer" />
+                                </div>
+                                <div className="strip-info">
+                                    <span className="strip-category">{item.category}</span>
+                                    <h4>{item.title}</h4>
+                                    <span className="strip-date">{formatDate(item.pubDate)}</span>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                </section>
             )}
 
             <div className="layout-columns">
