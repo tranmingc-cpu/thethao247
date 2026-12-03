@@ -70,7 +70,6 @@ const AppContent: React.FC = () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    // Các trang Sự kiện tự tải dữ liệu riêng, không chờ tin bóng đá dùng chung
     const isEventsRoute = location.pathname.startsWith("/su-kien");
     if (loading && news.length === 0 && !isEventsRoute) {
         return (
@@ -147,15 +146,6 @@ const AppContent: React.FC = () => {
                             onBack={handleBackHome}
                             onSelectArticle={handleArticleClick}
                             allNews={news}
-                        />
-                    }
-                />
-                <Route
-                    path="/the-thao"
-                    element={
-                        <SportsHome
-                            search={search}
-                            onArticleClick={handleArticleClick}
                         />
                     }
                 />

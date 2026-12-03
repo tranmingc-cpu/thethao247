@@ -86,7 +86,7 @@ button {
     background: var(--primary);
     color: #ffffff;
     border-color: var(--primary);
-    box-shadow: 0 2px 6px rgba(200, 16, 46, 0.25);
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
 }
 
 .football-sort-bar {
@@ -205,7 +205,7 @@ button {
 }
 
 .ticker-item:hover {
-    color: #c8102e;
+    color: var(--primary);
 }
 
 .ticker-scroll:hover .ticker-track {

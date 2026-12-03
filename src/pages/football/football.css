@@ -86,7 +86,7 @@ button {
     background: var(--primary);
     color: #ffffff;
     border-color: var(--primary);
-    box-shadow: 0 2px 6px rgba(200, 16, 46, 0.25);
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
 }
 
 .football-sort-bar {
@@ -205,7 +205,7 @@ button {
 }
 
 .ticker-item:hover {
-    color: #c8102e;
+    color: var(--primary);
 }
 
 .ticker-scroll:hover .ticker-track {
@@ -643,6 +643,8 @@ button {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     border-bottom: 2px solid var(--primary);
     padding-bottom: 6px;
     margin-bottom: 12px;
@@ -656,6 +658,7 @@ button {
 
 .widget-tab-buttons {
     display: flex;
+    flex-wrap: wrap;
     gap: 4px;
     background: #f1f5f9;
     padding: 2px;
@@ -779,16 +782,37 @@ button {
 }
 
 .team-badge {
-    display: inline-block;
-    width: 18px;
-    height: 18px;
-    line-height: 18px;
-    text-align: center;
-    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
     background: #e0f2fe;
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 700;
     color: #0369a1;
+    flex-shrink: 0;
+}
+
+.widget-footer-link {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed #e2e8f0;
+    text-align: right;
+}
+
+.widget-footer-link a {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.widget-footer-link a:hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
 }
 
 .no-image {

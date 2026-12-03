@@ -54,7 +54,6 @@ function countLongParagraphs(el: Element): number {
     return count;
 }
 
-// Bỏ script, quảng cáo, bình luận, tin liên quan...
 function removeNoise(doc: Document): void {
     doc.querySelectorAll(DROP_SELECTOR).forEach((el) => el.remove());
     doc.querySelectorAll("[class], [id]").forEach((el) => {
@@ -182,7 +181,6 @@ export function parseArticleHtml(htmlText: string, baseUrl: string): ArticleBody
     const metaContent = (selector: string): string =>
         (doc.querySelector(selector)?.getAttribute("content") || "").trim();
 
-    // tiêu đề, tác giả, sapo lấy trước khi dọn trang (có thể nằm trong vùng bị dọn)
     const title = squash(doc.querySelector("h1")?.textContent || "") || metaContent("meta[property='og:title']");
 
     let author = metaContent("meta[name='author']");
@@ -215,7 +213,6 @@ export function parseArticleHtml(htmlText: string, baseUrl: string): ArticleBody
         const work = container.cloneNode(true) as Element;
         work.querySelectorAll("h1, time").forEach((el) => el.remove());
 
-        // nếu đoạn đầu của bài chính là sapo thì bỏ để khỏi lặp
         const probe = squash(lead).slice(0, 40);
         if (probe !== "") {
             for (const p of Array.from(work.querySelectorAll("p")).slice(0, 3)) {

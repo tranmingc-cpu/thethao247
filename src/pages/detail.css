@@ -16,7 +16,7 @@
 .breadcrumb button {
     background: transparent;
     border: none;
-    color: #c8102e;
+    color: #0284c7;
     font-weight: 700;
     cursor: pointer;
     padding: 0;
@@ -41,7 +41,7 @@
 
 .detail-category-tag {
     display: inline-block;
-    background: #c8102e;
+    background: #0284c7;
     color: #fff;
     font-size: 11px;
     font-weight: 800;
@@ -76,7 +76,7 @@
     line-height: 1.6;
     color: #334155;
     background: #f8fafc;
-    border-left: 4px solid #c8102e;
+    border-left: 4px solid #0284c7;
     padding: 14px 18px;
     border-radius: 0 6px 6px 0;
     margin-bottom: 24px;
@@ -148,7 +148,7 @@
 .related-title {
     font-size: 17px;
     font-weight: 800;
-    color: #c8102e;
+    color: #0284c7;
     text-transform: uppercase;
     margin-bottom: 16px;
 }
@@ -198,11 +198,11 @@
 }
 
 .related-card:hover h5 {
-    color: #c8102e;
+    color: #0284c7;
 }
 
 .btn-back-home {
-    background: #c8102e;
+    background: #0284c7;
     color: #fff;
     border: none;
     padding: 8px 18px;
@@ -217,7 +217,7 @@
 }
 
 .btn-back-home:hover {
-    background: #a00c24;
+    background: #0369a1;
 }
 
 @media (max-width: 992px) {

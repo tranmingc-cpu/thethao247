@@ -58,7 +58,6 @@ export function avatarColor(name: string): string {
     return AVATAR_COLORS[sum % AVATAR_COLORS.length];
 }
 
-// Đường dẫn trang chi tiết (bài được nhận diện theo địa chỉ gốc)
 export function detailPath(link: string): string {
     return "/su-kien/chi-tiet?url=" + encodeURIComponent(link);
 }

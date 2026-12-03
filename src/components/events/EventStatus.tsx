@@ -1,6 +1,5 @@
 import React from "react";
 
-// Thông báo khi đang tải, khi tất cả feed lỗi, hoặc khi chỉ một số feed lỗi
 export const EventLoading: React.FC = () => <p className="ev-state">Đang tải tin tức...</p>;
 
 export const EventError: React.FC<{ failedFeeds: string[]; onRetry: () => void }> = ({ failedFeeds, onRetry }) => (

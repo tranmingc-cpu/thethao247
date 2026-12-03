@@ -1,6 +1,4 @@
 export function firstSuccess<T>(tasks: Promise<T>[]): Promise<T> {
-    // Chạy song song nhiều nguồn, lấy kết quả của nguồn nào xong trước (và thành công).
-    // Nếu tất cả đều lỗi thì báo gộp lỗi của các nguồn.
     return new Promise<T>((resolve, reject) => {
         if (tasks.length === 0) {
             reject(new Error("không có nguồn nào"));

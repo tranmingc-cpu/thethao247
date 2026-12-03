@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import logoImg from "../assets/logo.png";
 import AuthModal from "./authModal";
 import { getCurrentUser, logoutUser } from "../services/authService";
@@ -24,6 +24,7 @@ const Header: React.FC<HeaderProps> = ({
                                            onArticleClick
                                        }) => {
     const location = useLocation();
+    const navigate = useNavigate();
     const [currentUser, setCurrentUser] = useState<User | null>(null);
     const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
     const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
@@ -239,8 +240,13 @@ const Header: React.FC<HeaderProps> = ({
                         <button
                             type="button"
                             key={category}
-                            className={`nav-item ${selectedCategory === category ? "active" : ""}`}
-                            onClick={() => onSelectCategory(category)}
+                            className={`nav-item ${location.pathname.startsWith("/bong-da") && selectedCategory === category ? "active" : ""}`}
+                            onClick={() => {
+                                onSelectCategory(category);
+                                if (!location.pathname.startsWith("/bong-da")) {
+                                    navigate("/bong-da");
+                                }
+                            }}
                         >
                             {category}
                         </button>

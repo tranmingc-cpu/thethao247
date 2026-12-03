@@ -21,7 +21,6 @@ function dateLabel(pubDate: string | null): string {
     return formatDateTime(pubDate) || "Vừa cập nhật";
 }
 
-// Ảnh bài, không có thì hiện khung chữ
 const Picture: React.FC<{ article: EventArticle; fallbackClass: string }> = ({ article, fallbackClass }) =>
     article.image !== "" ? (
         <img src={article.image} alt={article.title} loading="lazy" referrerPolicy="no-referrer" />
@@ -29,7 +28,6 @@ const Picture: React.FC<{ article: EventArticle; fallbackClass: string }> = ({ a
         <div className={fallbackClass}>THỂ THAO 247</div>
     );
 
-// Trang danh mục của Sự kiện và Xe & Công nghệ.
 const EventListPage: React.FC<EventListPageProps> = ({ page, search }) => {
     const navigate = useNavigate();
     const { articles, failedFeeds, status, reload } = useEventNews(page.feeds);
@@ -45,7 +43,6 @@ const EventListPage: React.FC<EventListPageProps> = ({ page, search }) => {
         setVisible(STEP);
     }, [selected, search, sortBy]);
 
-    // lọc theo chuyên mục và từ khoá; bài đã sắp xếp mới nhất từ service
     const matched = useMemo(() => {
         const words = normalizeText(search).split(" ").filter(Boolean);
         return articles.filter((a) => {
@@ -57,7 +54,6 @@ const EventListPage: React.FC<EventListPageProps> = ({ page, search }) => {
         });
     }, [articles, selected, search]);
 
-    // 3 bài đầu cố định, không đổi khi chọn mới nhất / cũ nhất
     const featured = matched.slice(0, 3);
     const featuredIds = new Set(featured.map((a) => a.id));
     const sidebar = matched.slice(3, 8);
