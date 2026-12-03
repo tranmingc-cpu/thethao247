@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { NewsItem } from "../../types/types";
 import { FootBall } from "../../config/football";
 import "./football.css";
@@ -61,6 +61,10 @@ const Football: React.FC<FootballProps> = ({
     const [sortBy, setSortBy] = useState<'latest' | 'oldest'>('latest');
     const [activeLeagueTab, setActiveLeagueTab] = useState<'epl' | 'laliga' | 'vleague'>('epl');
     const [activeMatchTab, setActiveMatchTab] = useState<'today' | 'tomorrow' | 'yesterday'>('today');
+
+    useEffect(() => {
+        setVisibleCount(10);
+    }, [selectedCategory, search]);
     const filteredNews = useMemo(() => {
         let result = news.filter((item) => {
             let matchCategory = selectedCategory === "Tất cả";
@@ -70,6 +74,9 @@ const Football: React.FC<FootballProps> = ({
                 } else if (selectedCategory === "Bóng đá Việt Nam") {
                     const text = `${item.title} ${item.description} ${item.link}`.toLowerCase();
                     matchCategory = text.includes('việt nam') || text.includes('-c1-') || text.includes('v-league') || text.includes('vff');
+                } else if (selectedCategory === "Bóng đá quốc tế") {
+                    const text = `${item.title} ${item.description} ${item.link}`.toLowerCase();
+                    matchCategory = text.includes('bóng đá quốc tế') || text.includes('-c2-') || text.includes('serie a') || text.includes('bundesliga') || text.includes('ligue 1') || text.includes('world cup') || text.includes('euro');
                 } else if (selectedCategory === "Ngoại hạng Anh") {
                     const text = `${item.title} ${item.description} ${item.link}`.toLowerCase();
                     matchCategory = text.includes('ngoại hạng anh') || text.includes('premier league') || text.includes('mu ') || text.includes('chelsea') || text.includes('arsenal') || text.includes('liverpool') || text.includes('man city') || text.includes('tottenham');
@@ -285,7 +292,7 @@ const Football: React.FC<FootballProps> = ({
                                     </div>
                                 </article>
                             ))}
-                            {streamNews.length === 0 && (
+                            {filteredNews.length === 0 && (
                                 <p style={{ padding: "30px", textAlign: "center", color: "#9ca3af" }}>
                                     Không có bài viết nào phù hợp.
                                 </p>

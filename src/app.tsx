@@ -151,15 +151,6 @@ const AppContent: React.FC = () => {
                     }
                 />
                 <Route
-                    path="/the-thao"
-                    element={
-                        <SportsHome
-                            search={search}
-                            onArticleClick={handleArticleClick}
-                        />
-                    }
-                />
-                <Route
                     path="/the-thao/:slug"
                     element={
                         <SportDetail

@@ -12,6 +12,10 @@ const Home: React.FC<HomeProps> = ({ search, onArticleClick }) => {
     const [selectedGroup, setSelectedGroup] = useState<string>("Tất cả");
     const [visibleCount, setVisibleCount] = useState<number>(10);
     const [sortBy, setSortBy] = useState<"latest" | "oldest">("latest");
+
+    useEffect(() => {
+        setVisibleCount(10);
+    }, [selectedGroup, search]);
     useEffect(() => {
         setLoading(true);
         getAllRSSNews(ALL_CATEGORIES).then((items) => {

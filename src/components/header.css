@@ -67,7 +67,7 @@
 }
 
 .logo-badge {
-    background: #c8102e;
+    background: #0284c7;
     color: #fff;
     font-weight: 900;
     font-size: 24px;
@@ -84,7 +84,7 @@
 .logo-badge span {
     font-size: 13px;
     background: #fff;
-    color: #c8102e;
+    color: #0284c7;
     padding: 1px 5px;
     border-radius: 3px;
 }
@@ -347,9 +347,9 @@
 }
 
 .header-search:focus-within {
-    border-color: #c8102e;
+    border-color: #0284c7;
     background: #fff;
-    box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.15);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
 }
 
 .header-search input {
@@ -363,7 +363,7 @@
 
 .header-search button {
     border: none;
-    background: #c8102e;
+    background: #0284c7;
     color: white;
     width: 32px;
     height: 32px;
@@ -376,7 +376,7 @@
 }
 
 .main-nav {
-    background: #c8102e;
+    background: #0284c7;
     box-shadow: 0 3px 5px rgba(0,0,0,0.1);
 }
 
@@ -412,7 +412,7 @@
 
 .nav-item:hover,
 .nav-item.active {
-    background: #a00c24;
+    background: #0369a1;
 }
 
 .nav-home-icon {

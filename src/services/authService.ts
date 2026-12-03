@@ -11,7 +11,6 @@ async function hashPassword(password: string, salt: string): Promise<string> {
     const digest = await crypto.subtle.digest('SHA-256', data);
     return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
-
 function readStorage<T>(key: string, fallback: T): T {
     try {
         const data = localStorage.getItem(key);
@@ -20,13 +19,11 @@ function readStorage<T>(key: string, fallback: T): T {
         return fallback;
     }
 }
-
 function startSession(user: User): AuthResult {
     const { passwordHash, salt, ...safeUser } = user;
     localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(safeUser));
     return { success: true, message: 'Thành công', user: safeUser };
 }
-
 export const getCurrentUser = (): User | null => readStorage<User | null>(CURRENT_USER_KEY, null);
 
 export function logoutUser(): void {
