@@ -20,6 +20,7 @@ import Events from "./pages/events/events";
 import Esports from "./pages/events/esports";
 import XeCongNghe from "./pages/events/xe-cong-nghe";
 import EventDetailPage from "./pages/events/EventDetailPage";
+import SportArticlePage from "./pages/sports/SportArticlePage";
 import { NewsItem } from "./types/types";
 import { FootBall } from "./config/football";
 import { getLiveCategoriesFromHomeRSS } from "./services/rssServices";
@@ -158,6 +159,7 @@ const AppContent: React.FC = () => {
                         />
                     }
                 />
+                <Route path="/the-thao/bai-viet" element={<SportArticlePage />} />
             </Routes>
 
             <Footer />

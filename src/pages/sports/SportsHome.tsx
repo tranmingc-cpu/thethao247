@@ -2,8 +2,10 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { SPORTS } from '../../config/sports';
 import { getAllRSSNews } from '../../services/rssServices';
 import { NewsItem } from '../../types/types';
+import { useDispatch } from 'react-redux';
+import { setSelectedArticle } from '../store';
 import '../home.css';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 interface SportsProps {
     search: string;
@@ -15,6 +17,13 @@ const SportsHome: React.FC<SportsProps> = ({ search, onArticleClick }) => {
     const [loading, setLoading] = useState<boolean>(true);
     const [selectedSport, setSelectedSport] = useState<string>('Tất cả');
     const [sortBy, setSortBy] = useState<'latest' | 'oldest'>('latest');
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const openArticle = (item: NewsItem) => {
+        dispatch(setSelectedArticle(item));
+        navigate('/the-thao/bai-viet');
+        window.scrollTo({ top: 0 });
+    };
 
     useEffect(() => {
         setLoading(true);
@@ -23,6 +32,12 @@ const SportsHome: React.FC<SportsProps> = ({ search, onArticleClick }) => {
             setLoading(false);
         });
     }, []);
+
+    const [visibleCount, setVisibleCount] = useState<number>(8);
+
+    useEffect(() => {
+        setVisibleCount(8);
+    }, [selectedSport, search, sortBy]);
 
     const filteredNews = useMemo(() => {
         let result = news.filter(item => {
@@ -142,7 +157,7 @@ const SportsHome: React.FC<SportsProps> = ({ search, onArticleClick }) => {
                                 className="strip-card"
                                 key={item.id}
                                 style={{ cursor: 'pointer' }}
-                                onClick={() => onArticleClick(item)}
+                                onClick={() => openArticle(item)}
                             >
                                 <div className="strip-thumb">
                                     <img src={item.image} alt={item.title} referrerPolicy="no-referrer" />
@@ -168,12 +183,12 @@ const SportsHome: React.FC<SportsProps> = ({ search, onArticleClick }) => {
                     </div>
 
                     <div className="news-feed-list">
-                        {filteredNews.map((item, idx) => (
+                        {filteredNews.slice(0, visibleCount).map((item, idx) => (
                             <article
                                 className="news-article-row"
                                 key={item.id || idx}
                                 style={{ cursor: 'pointer' }}
-                                onClick={() => onArticleClick(item)}
+                                onClick={() => openArticle(item)}
                             >
                                 <div className="news-article-thumb">
                                     {item.image ? (
@@ -199,6 +214,17 @@ const SportsHome: React.FC<SportsProps> = ({ search, onArticleClick }) => {
                             </div>
                         )}
                     </div>
+                    {filteredNews.length > visibleCount && (
+                        <div className="load-more-box">
+                            <button
+                                type="button"
+                                className="btn-load-more"
+                                onClick={() => setVisibleCount((p) => p + 8)}
+                            >
+                                Xem thêm tin tức ▾
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

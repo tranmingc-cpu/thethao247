@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { SPORTS } from '../../config/sports';
 import { getAllRSSNews } from '../../services/rssServices';
 import { NewsItem } from '../../types/types';
+import { useDispatch } from 'react-redux';
+import { setSelectedArticle } from '../store';
 import '../home.css';
 
 interface SportDetailProps {
@@ -24,6 +26,13 @@ const SportDetail: React.FC<SportDetailProps> = ({ search, onArticleClick }) => 
     const [news, setNews] = useState<NewsItem[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [visibleCount, setVisibleCount] = useState<number>(10);
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const openArticle = (item: NewsItem) => {
+        dispatch(setSelectedArticle(item));
+        navigate('/the-thao/bai-viet');
+        window.scrollTo({ top: 0 });
+    };
 
     useEffect(() => {
         if (!sport) return;
@@ -84,7 +93,7 @@ const SportDetail: React.FC<SportDetailProps> = ({ search, onArticleClick }) => 
 
             {mainHero && (
                 <section className="hero-grid">
-                    <article className="hero-main" style={{ cursor: 'pointer' }} onClick={() => onArticleClick(mainHero)}>
+                    <article className="hero-main" style={{ cursor: 'pointer' }} onClick={() => openArticle(mainHero)}>
                         <img src={mainHero.image} alt={mainHero.title} referrerPolicy="no-referrer" />
                         <div className="hero-overlay">
                             <span className="hero-tag">{sport.name}</span>
@@ -95,7 +104,7 @@ const SportDetail: React.FC<SportDetailProps> = ({ search, onArticleClick }) => 
                     </article>
                     <div className="hero-sub-list">
                         {subHero.slice(0, 2).map((item) => (
-                            <article className="hero-sub" key={item.id} style={{ cursor: 'pointer' }} onClick={() => onArticleClick(item)}>
+                            <article className="hero-sub" key={item.id} style={{ cursor: 'pointer' }} onClick={() => openArticle(item)}>
                                 <img src={item.image} alt={item.title} referrerPolicy="no-referrer" />
                                 <div className="hero-sub-overlay">
                                     <span className="hero-tag">{sport.name}</span>
@@ -115,7 +124,7 @@ const SportDetail: React.FC<SportDetailProps> = ({ search, onArticleClick }) => 
                             className="news-article-row"
                             key={item.id || idx}
                             style={{ cursor: 'pointer' }}
-                            onClick={() => onArticleClick(item)}
+                            onClick={() => openArticle(item)}
                         >
                             <div className="news-article-thumb">
                                 {item.image ? (
