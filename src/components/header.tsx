@@ -236,7 +236,7 @@ const Header: React.FC<HeaderProps> = ({
                     >
                         SỰ KIỆN & CÔNG NGHỆ
                     </Link>
-                    {(location.pathname === "/" || location.pathname.startsWith("/bong-da")) && categories.filter((c) => c !== "Tất cả").slice(0, 5).map((category) => (
+                    {categories.filter((c) => c !== "Tất cả").slice(0, 5).map((category) => (
                         <button
                             type="button"
                             key={category}
