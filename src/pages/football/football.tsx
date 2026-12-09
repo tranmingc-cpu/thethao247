@@ -301,7 +301,7 @@ const Football: React.FC<FootballProps> = ({
                                         <h3 className="news-article-title">{item.title}</h3>
                                         <p className="news-article-desc">{item.description}</p>
                                         <div className="news-article-meta">
-                                            <span>⏱ {formatDate(item.pubDate)}</span>
+                                            <span> {formatDate(item.pubDate)}</span>
                                         </div>
                                     </div>
                                 </article>
@@ -349,29 +349,25 @@ const Football: React.FC<FootballProps> = ({
                                     <button
                                         type="button"
                                         className={`widget-tab-btn ${activeLeagueTab === 'epl' ? 'active' : ''}`}
-                                        onClick={() => setActiveLeagueTab('epl')}
-                                    >
+                                        onClick={() => setActiveLeagueTab('epl')}>
                                         EPL
                                     </button>
                                     <button
                                         type="button"
                                         className={`widget-tab-btn ${activeLeagueTab === 'laliga' ? 'active' : ''}`}
-                                        onClick={() => setActiveLeagueTab('laliga')}
-                                    >
+                                        onClick={() => setActiveLeagueTab('laliga')}>
                                         La Liga
                                     </button>
                                     <button
                                         type="button"
                                         className={`widget-tab-btn ${activeLeagueTab === 'vleague' ? 'active' : ''}`}
-                                        onClick={() => setActiveLeagueTab('vleague')}
-                                    >
+                                        onClick={() => setActiveLeagueTab('vleague')}>
                                         V-League
                                     </button>
                                     <button
                                         type="button"
                                         className={`widget-tab-btn ${activeLeagueTab === 'ucl' ? 'active' : ''}`}
-                                        onClick={() => setActiveLeagueTab('ucl')}
-                                    >
+                                        onClick={() => setActiveLeagueTab('ucl')}>
                                         Cúp C1
                                     </button>
                                 </div>
@@ -414,22 +410,19 @@ const Football: React.FC<FootballProps> = ({
                                     <button
                                         type="button"
                                         className={`widget-tab-btn ${activeMatchTab === 'yesterday' ? 'active' : ''}`}
-                                        onClick={() => setActiveMatchTab('yesterday')}
-                                    >
+                                        onClick={() => setActiveMatchTab('yesterday')}>
                                         Hôm qua
                                     </button>
                                     <button
                                         type="button"
                                         className={`widget-tab-btn ${activeMatchTab === 'today' ? 'active' : ''}`}
-                                        onClick={() => setActiveMatchTab('today')}
-                                    >
+                                        onClick={() => setActiveMatchTab('today')}>
                                         Hôm nay
                                     </button>
                                     <button
                                         type="button"
                                         className={`widget-tab-btn ${activeMatchTab === 'tomorrow' ? 'active' : ''}`}
-                                        onClick={() => setActiveMatchTab('tomorrow')}
-                                    >
+                                        onClick={() => setActiveMatchTab('tomorrow')}>
                                         Ngày mai
                                     </button>
                                 </div>
@@ -463,5 +456,4 @@ const Football: React.FC<FootballProps> = ({
         </div>
     );
 };
-
 export default Football;

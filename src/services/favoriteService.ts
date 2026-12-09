@@ -7,6 +7,7 @@ function getFavoritesKey(userId?: string): string {
 }
 
 export function getFavorites(userId?: string): NewsItem[] {
+    if (!userId) return [];
     try {
         const data = localStorage.getItem(getFavoritesKey(userId));
         return data ? JSON.parse(data) : [];
@@ -16,11 +17,13 @@ export function getFavorites(userId?: string): NewsItem[] {
 }
 
 export function isFavorite(articleId: string, userId?: string): boolean {
+    if (!userId) return false;
     const list = getFavorites(userId);
     return list.some(item => item.id === articleId || item.link === articleId);
 }
 
 export function toggleFavorite(article: NewsItem, userId?: string): boolean {
+    if (!userId) return false;
     const key = getFavoritesKey(userId);
     const list = getFavorites(userId);
     const index = list.findIndex(item => item.id === article.id || item.link === article.link);
@@ -47,6 +50,7 @@ export function toggleFavorite(article: NewsItem, userId?: string): boolean {
 }
 
 export function removeFavorite(articleId: string, userId?: string): void {
+    if (!userId) return;
     const key = getFavoritesKey(userId);
     const list = getFavorites(userId);
     const nextList = list.filter(item => item.id !== articleId && item.link !== articleId);
