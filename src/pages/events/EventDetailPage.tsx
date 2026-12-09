@@ -120,6 +120,10 @@ const EventDetailPage: React.FC = () => {
     const xLink = "https://twitter.com/intent/tweet?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(title);
 
     const toggleSave = () => {
+        if (!currentUser) {
+            alert("Vui lòng đăng nhập để lưu bài viết yêu thích!");
+            return;
+        }
         const item: NewsItem = {
             id: url,
             title,
@@ -129,7 +133,7 @@ const EventDetailPage: React.FC = () => {
             category: topic,
             pubDate,
         };
-        setSaved(toggleFavorite(item, currentUser?.id));
+        setSaved(toggleFavorite(item, currentUser.id));
     };
 
     const copyLink = async () => {

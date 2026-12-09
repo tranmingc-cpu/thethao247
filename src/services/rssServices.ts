@@ -23,8 +23,6 @@ function getFeedProxyUrl(rssUrl: string): string {
 
     return rssUrl;
 }
-
-
 function parseXmlText(xmlText: string): Document {
     const parser = new DOMParser();
     return parser.parseFromString(xmlText, 'text/xml');

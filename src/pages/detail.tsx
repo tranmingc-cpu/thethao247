@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { NewsItem } from "../types/types.ts";
 import { getCurrentUser } from "../services/authService";
 import { isFavorite, toggleFavorite } from "../services/favoriteService";
+import { getComments, addComment, deleteComment, CommentItem } from "../services/commentService";
 import "./detail.css";
 interface DetailProps {
     article: NewsItem | null;
@@ -11,17 +12,42 @@ interface DetailProps {
 }
 const Detail: React.FC<DetailProps> = ({ article, onBack, onSelectArticle, allNews = [] }) => {
     const [saved, setSaved] = useState<boolean>(false);
+    const [comments, setComments] = useState<CommentItem[]>([]);
+    const [commentText, setCommentText] = useState<string>("");
     const currentUser = getCurrentUser();
+    const articleKey = article ? (article.id || article.link) : "";
 
     useEffect(() => {
         if (article) {
             setSaved(isFavorite(article.id, currentUser?.id));
+            setComments(getComments(articleKey));
+            setCommentText("");
         }
-    }, [article, currentUser?.id]);
+    }, [article, articleKey, currentUser?.id]);
+
+    const handleSubmitComment = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!currentUser) {
+            alert("Vui lòng đăng nhập để bình luận bài viết này!");
+            return;
+        }
+        if (!commentText.trim() || !articleKey) return;
+        setComments(addComment(articleKey, currentUser, commentText));
+        setCommentText("");
+    };
+
+    const handleDeleteComment = (commentId: string) => {
+        if (!currentUser || !articleKey) return;
+        setComments(deleteComment(articleKey, commentId, currentUser.id));
+    };
 
     const handleToggleBookmark = () => {
         if (!article) return;
-        const result = toggleFavorite(article, currentUser?.id);
+        if (!currentUser) {
+            alert("Vui lòng đăng nhập để lưu bài viết yêu thích!");
+            return;
+        }
+        const result = toggleFavorite(article, currentUser.id);
         setSaved(result);
     };
 
@@ -106,6 +132,57 @@ const Detail: React.FC<DetailProps> = ({ article, onBack, onSelectArticle, allNe
                             Xem bài gốc trên TheThao247.vn ↗
                         </a>
                     </div>
+                    <section className="comments-section">
+                        <h3 className="comments-title">Bình luận ({comments.length})</h3>
+                        {currentUser ? (
+                            <form className="comment-form" onSubmit={handleSubmitComment}>
+                                <textarea
+                                    rows={3}
+                                    placeholder="Viết bình luận của bạn..."
+                                    value={commentText}
+                                    onChange={(e) => setCommentText(e.target.value)}
+                                />
+                                <div className="comment-form-actions">
+                                    <button type="submit" className="btn-submit-comment" disabled={!commentText.trim()}>
+                                        Gửi bình luận
+                                    </button>
+                                </div>
+                            </form>
+                        ) : (
+                            <div className="comment-login-prompt">
+                                Vui lòng đăng nhập để bình luận bài viết này.
+                            </div>
+                        )}
+                        <div className="comment-list">
+                            {comments.length === 0 ? (
+                                <p className="comment-empty">Chưa có bình luận nào. Hãy là người đầu tiên bình luận!</p>
+                            ) : (
+                                comments.map((c) => (
+                                    <div key={c.id} className="comment-item">
+                                        <div className="comment-avatar">
+                                            {c.userName.charAt(0).toUpperCase()}
+                                        </div>
+                                        <div className="comment-body">
+                                            <div className="comment-header">
+                                                <strong>{c.userName}</strong>
+                                                <span>{formatDate(c.createdAt)}</span>
+                                                {currentUser?.id === c.userId && (
+                                                    <button
+                                                        type="button"
+                                                        className="comment-delete-btn"
+                                                        onClick={() => handleDeleteComment(c.id)}
+                                                    >
+                                                        Xóa
+                                                    </button>
+                                                )}
+                                            </div>
+                                            <p className="comment-content">{c.content}</p>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </section>
                     {relatedNews.length > 0 && (
                         <div className="related-section">
                             <h3 className="related-title">Tin cùng chuyên mục</h3>
