@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { SPORTS } from '../../config/sports';
 import { getAllRSSNews } from '../../services/rssServices';
+import { timeAgo } from '../../services/timeAgo';
 import { NewsItem } from '../../types/types';
 import { useDispatch } from 'react-redux';
 import { setSelectedArticle } from '../store';
@@ -63,16 +64,7 @@ const SportsHome: React.FC<SportsProps> = ({ search, onArticleClick }) => {
         () => filteredNews.filter((i) => i.image).slice(0, 4),
         [filteredNews]
     );
-
-    function formatDate(date: string | null) {
-        if (!date) return 'Vừa xong';
-        try {
-            const d = new Date(date);
-            return `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')} - ${d.toLocaleDateString('vi-VN')}`;
-        } catch {
-            return 'Mới cập nhật';
-        }
-    }
+    
 
     if (loading && news.length === 0) {
         return (
@@ -165,7 +157,7 @@ const SportsHome: React.FC<SportsProps> = ({ search, onArticleClick }) => {
                                 <div className="strip-info">
                                     <span className="strip-category">{item.category}</span>
                                     <h4>{item.title}</h4>
-                                    <span className="strip-date">{formatDate(item.pubDate)}</span>
+                                    <span className="strip-date">{timeAgo(item.pubDate)}</span>
                                 </div>
                             </article>
                         ))}
@@ -202,7 +194,7 @@ const SportsHome: React.FC<SportsProps> = ({ search, onArticleClick }) => {
                                     <h3 className="news-article-title">{item.title}</h3>
                                     <p className="news-article-desc">{item.description}</p>
                                     <div className="news-article-meta">
-                                        <span>⏱ {formatDate(item.pubDate)}</span>
+                                        <span>⏱ {timeAgo(item.pubDate)}</span>
                                     </div>
                                 </div>
                             </article>
