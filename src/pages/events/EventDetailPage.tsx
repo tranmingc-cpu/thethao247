@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { EVENT_PAGE_LIST } from "../../config/eventPages";
 import { fetchArticleHtml } from "../../services/articleService";
 import { ArticleBody, parseArticleHtml } from "../../services/articleExtract";
@@ -27,6 +27,7 @@ type Status = "loading" | "ready" | "error";
 const EventDetailPage: React.FC = () => {
     const [params] = useSearchParams();
     const location = useLocation();
+    const navigate = useNavigate();
     const url = params.get("url") || "";
     const state = (location.state as ArticleState | null) ?? null;
     const currentUser = getCurrentUser();
@@ -36,6 +37,7 @@ const EventDetailPage: React.FC = () => {
     const [pool, setPool] = useState<EventArticle[]>([]);
     const [copied, setCopied] = useState<boolean>(false);
     const [saved, setSaved] = useState<boolean>(false);
+    const [bodyFontSize, setBodyFontSize] = useState<number>(17);
 
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -90,10 +92,14 @@ const EventDetailPage: React.FC = () => {
     );
     const related = useMemo(() => {
         const sameTopic = others.filter((a) => a.topics.some((t) => topics.includes(t)));
-        return (sameTopic.length >= 6 ? sameTopic : others).slice(0, 7);
+        const preferred = sameTopic.length >= 6 ? sameTopic : others;
+        const preferredIds = new Set(preferred.map((a) => a.link));
+        const remaining = others.filter((a) => !preferredIds.has(a.link));
+        return [...preferred, ...remaining].slice(0, 13);
     }, [others, topics]);
     const teaser = related[0];
     const cards = related.slice(1, 7);
+    const otherRelated = related.slice(7, 13);
     const trending = others.slice(0, 5);
     const latest = others.slice(0, 4);
 
@@ -146,6 +152,28 @@ const EventDetailPage: React.FC = () => {
         }
     };
 
+    const handleArticleBodyClick = (event: React.MouseEvent<HTMLDivElement>) => {
+        const target = event.target as HTMLElement;
+        const anchor = target.closest("a");
+        if (!(anchor instanceof HTMLAnchorElement)) return;
+
+        const href = anchor.href;
+        if (!href) return;
+
+        try {
+            const targetUrl = new URL(href, window.location.href);
+            const isTheThao247 = /(^|\.)thethao247\.vn$/i.test(targetUrl.hostname);
+            const isArticle = /\.html$/i.test(targetUrl.pathname);
+            if (!isTheThao247 || !isArticle) return;
+
+            event.preventDefault();
+            const article = pool.find((item) => item.link === targetUrl.href || item.link === targetUrl.href.replace(/\/$/, ""));
+            navigate(detailPath(targetUrl.href), article ? { state: article } : undefined);
+        } catch {
+
+        }
+    };
+
     return (
         <div className="dt-wrap">
             <div className="dt-container">
@@ -184,9 +212,17 @@ const EventDetailPage: React.FC = () => {
                                 </figure>
                             )}
 
+                            {status === "ready" && body !== null && (
+                                <div className="dt-font-tools" aria-label="Điều chỉnh cỡ chữ bài viết">
+                                    <span>Cỡ chữ</span>
+                                    <button type="button" onClick={() => setBodyFontSize((size) => Math.max(14, size - 1))} aria-label="Giảm cỡ chữ">A−</button>
+                                    <button type="button" onClick={() => setBodyFontSize(17)} aria-label="Cỡ chữ mặc định">A</button>
+                                    <button type="button" onClick={() => setBodyFontSize((size) => Math.min(22, size + 1))} aria-label="Tăng cỡ chữ">A+</button>
+                                </div>
+                            )}
                             {status === "loading" && <p className="dt-state">Đang tải nội dung bài...</p>}
                             {status === "ready" && body !== null && (
-                                <div className="dt-body" dangerouslySetInnerHTML={{ __html: body.html }} />
+                                <div className="dt-body" onClick={handleArticleBodyClick} style={{ fontSize: `${bodyFontSize}px` }} dangerouslySetInnerHTML={{ __html: body.html }} />
                             )}
                             {status === "error" && (
                                 <div className="dt-notice">
@@ -213,7 +249,7 @@ const EventDetailPage: React.FC = () => {
                                 </Link>
                                 <div className="dt-teaser-info">
                                     <span className="dt-kicker">TIN LIÊN QUAN</span>
-                                    <h3>{teaser.title}</h3>
+                                    <h3><Link to={detailPath(teaser.link)} state={teaser}>{teaser.title}</Link></h3>
                                     <p>{teaser.description || "Tin mới nhất cùng chuyên mục."}</p>
                                     <Link className="dt-teaser-more" to={detailPath(teaser.link)} state={teaser}>
                                         Xem thêm
@@ -243,6 +279,25 @@ const EventDetailPage: React.FC = () => {
                                             <h3>{a.title}</h3>
                                             <small>{formatDateTime(a.pubDate)}</small>
                                         </Link>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+                        {otherRelated.length > 0 && (
+                            <section className="dt-other-related">
+                                <h2>Nội dung liên quan khác</h2>
+                                <div className="dt-other-related-list">
+                                    {otherRelated.map((a) => (
+                                        <article className="dt-other-related-item" key={a.id}>
+                                            <Link className="dt-other-related-thumb" to={detailPath(a.link)} state={a}>
+                                                {a.image !== "" ? <img src={a.image} alt={a.title} /> : <span>247</span>}
+                                            </Link>
+                                            <div className="dt-other-related-info">
+                                                <Link className="dt-other-related-title" to={detailPath(a.link)} state={a}>{a.title}</Link>
+                                                {a.description && <p>{a.description}</p>}
+                                                <small>{formatDateTime(a.pubDate)}</small>
+                                            </div>
+                                        </article>
                                     ))}
                                 </div>
                             </section>
