@@ -170,26 +170,6 @@ const Football: React.FC<FootballProps> = ({
             </div>
             <main className="main-wrapper">
                 <section className="football-filter-section">
-                    <div className="football-leagues-bar">
-                        <span className="filter-title"> Giải đấu:</span>
-                        <div className="football-pills">
-                            <button
-                                type="button"
-                                className={`pill-btn ${selectedCategory === "Tất cả" ? "active" : ""}`}
-                                onClick={() => onSelectCategory("Tất cả")}>
-                                Tất cả bóng đá
-                            </button>
-                            {FootBall.filter(c => c.slug !== "trang-chu").map((cat) => (
-                                <button
-                                    type="button"
-                                    key={cat.slug}
-                                    className={`pill-btn ${selectedCategory === cat.name ? "active" : ""}`}
-                                    onClick={() => onSelectCategory(cat.name)}>
-                                    {cat.name}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
                     <div className="football-sort-bar">
                         <span className="sort-label">Sắp xếp:</span>
                         <div className="sort-buttons">

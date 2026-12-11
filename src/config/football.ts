@@ -2,13 +2,6 @@ import { RssCategory } from '../types/types';
 
 export const FootBall: RssCategory[] = [
     {
-        slug: "trang-chu",
-        name: "Trang chủ / Tổng hợp",
-        rss: "https://thethao247.vn/trang-chu.rss",
-        group: "football",
-        description: "Nguồn tin tổng hợp tất cả các sự kiện thể thao mới nhất"
-    },
-    {
         slug: "bong-da-viet-nam",
         name: "Bóng đá Việt Nam",
         rss: "https://thethao247.vn/bong-da-viet-nam-c1.rss",
