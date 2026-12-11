@@ -42,10 +42,19 @@
 .dt-meta {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 14px;
     margin-bottom: 14px;
     font-size: 13px;
     color: #666;
+}
+
+.dt-meta-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    min-width: 0;
 }
 
 .dt-author {
@@ -533,11 +542,10 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    flex: 0 0 auto;
     gap: 6px;
-    margin: 14px 0 10px;
-    padding: 8px 0;
-    border-top: 1px solid #e8edf2;
-    border-bottom: 1px solid #e8edf2;
+    margin: 0;
+    padding: 0;
     color: #687386;
     font-size: 12px;
 }
@@ -703,4 +711,16 @@
 
 .dt-card:hover h3 {
     color: #0788c9;
+}
+
+@media (max-width: 560px) {
+    .dt-meta {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .dt-font-tools {
+        justify-content: flex-start;
+    }
 }

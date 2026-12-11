@@ -194,15 +194,23 @@ const EventDetailPage: React.FC = () => {
 
                             <h1 className="dt-title">{title}</h1>
                             <div className="dt-meta">
-                                {author !== "" && (
-                                    <span className="dt-author">
-                                        <span className="dt-avatar" style={{ background: avatarColor(author) }}>
-                                            {authorInitial(author)}
+                                <div className="dt-meta-info">
+                                    {author !== "" && (
+                                        <span className="dt-author">
+                                            <span className="dt-avatar" style={{ background: avatarColor(author) }}>
+                                                {authorInitial(author)}
+                                            </span>
+                                            {author}
                                         </span>
-                                        {author}
-                                    </span>
-                                )}
-                                {pubDate && <time>{formatDateTime(pubDate)}</time>}
+                                    )}
+                                    {pubDate && <time>{formatDateTime(pubDate)}</time>}
+                                </div>
+                                <div className="dt-font-tools" aria-label="Điều chỉnh cỡ chữ bài viết">
+                                    <span>Cỡ chữ</span>
+                                    <button type="button" onClick={() => setBodyFontSize((size) => Math.max(14, size - 1))} aria-label="Giảm cỡ chữ">A−</button>
+                                    <button type="button" onClick={() => setBodyFontSize(17)} aria-label="Cỡ chữ mặc định">A</button>
+                                    <button type="button" onClick={() => setBodyFontSize((size) => Math.min(22, size + 1))} aria-label="Tăng cỡ chữ">A+</button>
+                                </div>
                             </div>
 
                             {lead !== "" && <p className="dt-lead">{lead}</p>}
@@ -212,14 +220,6 @@ const EventDetailPage: React.FC = () => {
                                 </figure>
                             )}
 
-                            {status === "ready" && body !== null && (
-                                <div className="dt-font-tools" aria-label="Điều chỉnh cỡ chữ bài viết">
-                                    <span>Cỡ chữ</span>
-                                    <button type="button" onClick={() => setBodyFontSize((size) => Math.max(14, size - 1))} aria-label="Giảm cỡ chữ">A−</button>
-                                    <button type="button" onClick={() => setBodyFontSize(17)} aria-label="Cỡ chữ mặc định">A</button>
-                                    <button type="button" onClick={() => setBodyFontSize((size) => Math.min(22, size + 1))} aria-label="Tăng cỡ chữ">A+</button>
-                                </div>
-                            )}
                             {status === "loading" && <p className="dt-state">Đang tải nội dung bài...</p>}
                             {status === "ready" && body !== null && (
                                 <div className="dt-body" onClick={handleArticleBodyClick} style={{ fontSize: `${bodyFontSize}px` }} dangerouslySetInnerHTML={{ __html: body.html }} />
