@@ -3,6 +3,8 @@ import { NewsItem } from "../types/types.ts";
 import { getCurrentUser } from "../services/authService";
 import { isFavorite, toggleFavorite } from "../services/favoriteService";
 import { getComments, addComment, deleteComment, CommentItem } from "../services/commentService";
+import { fetchArticleHtml } from "../services/articleService";
+import { parseArticleHtml, ArticleBody } from "../services/articleExtract";
 import "./detail.css";
 interface DetailProps {
     article: NewsItem | null;
@@ -14,15 +16,36 @@ const Detail: React.FC<DetailProps> = ({ article, onBack, onSelectArticle, allNe
     const [saved, setSaved] = useState<boolean>(false);
     const [comments, setComments] = useState<CommentItem[]>([]);
     const [commentText, setCommentText] = useState<string>("");
+    const [articleBody, setArticleBody] = useState<ArticleBody | null>(null);
+    const [loadingBody, setLoadingBody] = useState<boolean>(false);
     const currentUser = getCurrentUser();
     const articleKey = article ? (article.id || article.link) : "";
 
     useEffect(() => {
-        if (article) {
-            setSaved(isFavorite(article.id, currentUser?.id));
-            setComments(getComments(articleKey));
-            setCommentText("");
-        }
+        if (!article) return;
+        setSaved(isFavorite(article.id, currentUser?.id));
+        setComments(getComments(articleKey));
+        setCommentText("");
+        setArticleBody(null);
+
+        if (!article.link) return;
+        let cancelled = false;
+        setLoadingBody(true);
+        fetchArticleHtml(article.link)
+            .then((html) => {
+                if (!cancelled) {
+                    setArticleBody(parseArticleHtml(html, article.link));
+                }
+            })
+            .catch(() => {
+            })
+            .finally(() => {
+                if (!cancelled) setLoadingBody(false);
+            });
+
+        return () => {
+            cancelled = true;
+        };
     }, [article, articleKey, currentUser?.id]);
 
     const handleSubmitComment = (e: React.FormEvent) => {
@@ -111,21 +134,37 @@ const Detail: React.FC<DetailProps> = ({ article, onBack, onSelectArticle, allNe
                         <span>⏱ {formatDate(article.pubDate)}</span>
                         <span>•</span>
                         <span>Nguồn: Thể Thao 247</span>
+                        {articleBody?.author && (
+                            <>
+                                <span>•</span>
+                                <span>Tác giả: {articleBody.author}</span>
+                            </>
+                        )}
                     </div>
-                    {article.description && (
+                    {(articleBody?.lead || article.description) && (
                         <div className="detail-sapo">
-                            {article.description}
+                            {articleBody?.lead || article.description}
                         </div>
                     )}
-                    {article.image && (
+                    {(articleBody?.heroImage || article.image) && (
                         <div className="detail-cover">
-                            <img src={article.image} alt={article.title} />
+                            <img src={articleBody?.heroImage || article.image} alt={article.title} />
                         </div>
                     )}
-                    <div className="detail-content">
-                        <p>{article.description}</p>
-                        <p>Theo dõi các diễn biến thể thao mới nhất trong ngày trên hệ thống thể thao trực tuyến. Mọi thông tin chuyển nhượng, kết quả thi đấu, bảng xếp hạng luôn được cập nhật chính xác và đầy đủ nhất theo thời gian thực.</p>
-                    </div>
+                    {loadingBody ? (
+                        <div className="detail-content">
+                            <p style={{ color: "#64748b" }}>Đang tải nội dung đầy đủ từ TheThao247.vn...</p>
+                        </div>
+                    ) : articleBody?.html ? (
+                        <div
+                            className="detail-content"
+                            dangerouslySetInnerHTML={{ __html: articleBody.html }}
+                        />
+                    ) : (
+                        <div className="detail-content">
+                            <p>{article.description}</p>
+                        </div>
+                    )}
                     <div className="detail-original-link">
                         <span>Bài viết được lấy từ RSS Thethao247</span>
                         <a href={article.link} target="_blank" rel="noreferrer">
