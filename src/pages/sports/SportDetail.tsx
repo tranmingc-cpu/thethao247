@@ -6,6 +6,7 @@ import { timeAgo } from '../../services/timeAgo';
 import { NewsItem } from '../../types/types';
 import { useDispatch } from 'react-redux';
 import { setSelectedArticle } from '../store';
+import Pagination from '../../components/Pagination';
 import '../home.css';
 
 interface SportDetailProps {
@@ -19,7 +20,8 @@ const SportDetail: React.FC<SportDetailProps> = ({ search, onArticleClick }) => 
 
     const [news, setNews] = useState<NewsItem[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
-    const [visibleCount, setVisibleCount] = useState<number>(10);
+    const [currentPage, setCurrentPage] = useState<number>(1);
+    const PAGE_SIZE = 10;
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const openArticle = (item: NewsItem) => {
@@ -32,7 +34,7 @@ const SportDetail: React.FC<SportDetailProps> = ({ search, onArticleClick }) => 
         if (!sport) return;
         let cancelled = false;
         setLoading(true);
-        setVisibleCount(10);
+        setCurrentPage(1);
         getAllRSSNews([sport]).then((items) => {
             if (!cancelled) {
                 setNews(items);
@@ -113,7 +115,7 @@ const SportDetail: React.FC<SportDetailProps> = ({ search, onArticleClick }) => 
 
             <div className="news-feed">
                 <div className="news-feed-list">
-                    {[...subHero.slice(2), ...rest].slice(0, visibleCount).map((item, idx) => (
+                    {[...subHero.slice(2), ...rest].slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map((item, idx) => (
                         <article
                             className="news-article-row"
                             key={item.id || idx}
@@ -145,13 +147,11 @@ const SportDetail: React.FC<SportDetailProps> = ({ search, onArticleClick }) => 
                     )}
                 </div>
 
-                {filtered.length > visibleCount + featured.length && (
-                    <div className="load-more-box">
-                        <button type="button" className="btn-load-more" onClick={() => setVisibleCount((p) => p + 10)}>
-                            Xem thêm tin tức ▾
-                        </button>
-                    </div>
-                )}
+                <Pagination
+                    currentPage={currentPage}
+                    totalPages={Math.ceil([...subHero.slice(2), ...rest].length / PAGE_SIZE)}
+                    onPageChange={setCurrentPage}
+                />
             </div>
         </div>
     );

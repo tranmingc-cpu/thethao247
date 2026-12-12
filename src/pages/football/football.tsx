@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { NewsItem } from "../../types/types";
 import { FootBall } from "../../config/football";
+import Pagination from "../../components/Pagination";
 import "./football.css";
 
 interface FootballProps {
@@ -71,14 +72,15 @@ const Football: React.FC<FootballProps> = ({
                                                search,
                                                onArticleClick
                                            }) => {
-    const [visibleCount, setVisibleCount] = useState<number>(10);
+    const [currentPage, setCurrentPage] = useState<number>(1);
     const [sortBy, setSortBy] = useState<'latest' | 'oldest'>('latest');
     const [activeLeagueTab, setActiveLeagueTab] = useState<'epl' | 'laliga' | 'vleague' | 'ucl'>('epl');
     const [activeMatchTab, setActiveMatchTab] = useState<'today' | 'tomorrow' | 'yesterday'>('today');
+    const PAGE_SIZE = 10;
 
     useEffect(() => {
-        setVisibleCount(10);
-    }, [selectedCategory, search]);
+        setCurrentPage(1);
+    }, [selectedCategory, search, sortBy]);
     const filteredNews = useMemo(() => {
         let result = news.filter((item) => {
             let matchCategory = selectedCategory === "Tất cả";
@@ -122,7 +124,9 @@ const Football: React.FC<FootballProps> = ({
     const mainHero = filteredNews[0];
     const subHero = filteredNews.slice(1, 3);
     const quickStrip = filteredNews.slice(3, 6);
-    const streamNews = filteredNews.slice(6, 6 + visibleCount);
+    const feedItems = filteredNews.slice(6);
+    const totalPages = Math.ceil(feedItems.length / PAGE_SIZE);
+    const streamNews = feedItems.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
     const trendingNews = news.slice(0, 5);
     function formatDate(date: string | null) {
         if (!date) return "Vừa xong";
@@ -292,16 +296,11 @@ const Football: React.FC<FootballProps> = ({
                                 </p>
                             )}
                         </div>
-                        {filteredNews.length > 6 + visibleCount && (
-                            <div className="load-more-box">
-                                <button
-                                    type="button"
-                                    className="btn-load-more"
-                                    onClick={() => setVisibleCount((prev) => prev + 10)}>
-                                    Xem thêm tin tức ▾
-                                </button>
-                            </div>
-                        )}
+                        <Pagination
+                            currentPage={currentPage}
+                            totalPages={totalPages}
+                            onPageChange={setCurrentPage}
+                        />
                     </div>
                     <aside className="sidebar-wrapper">
                         <div className="sidebar-card">
