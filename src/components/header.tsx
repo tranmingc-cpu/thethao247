@@ -222,21 +222,25 @@ const Header: React.FC<HeaderProps> = ({
                     >
                         BÓNG ĐÁ
                     </Link>
-                    <Link
-                        to="/the-thao"
-                        className={`nav-item ${location.pathname.startsWith("/the-thao") ? "active" : ""}`}
-                        onClick={() => onSelectCategory("Tất cả")}
-                    >
-                        CÁC MÔN THỂ THAO
-                    </Link>
-                    <Link
-                        to="/su-kien"
-                        className={`nav-item ${location.pathname.startsWith("/su-kien") ? "active" : ""}`}
-                        onClick={() => onSelectCategory("Tất cả")}
-                    >
-                        SỰ KIỆN & CÔNG NGHỆ
-                    </Link>
-                    {categories.filter((c) => c !== "Tất cả").slice(0, 5).map((category) => (
+                    {!location.pathname.startsWith("/bong-da") && (
+                        <>
+                            <Link
+                                to="/the-thao"
+                                className={`nav-item ${location.pathname.startsWith("/the-thao") ? "active" : ""}`}
+                                onClick={() => onSelectCategory("Tất cả")}
+                            >
+                                CÁC MÔN THỂ THAO
+                            </Link>
+                            <Link
+                                to="/su-kien"
+                                className={`nav-item ${location.pathname.startsWith("/su-kien") ? "active" : ""}`}
+                                onClick={() => onSelectCategory("Tất cả")}
+                            >
+                                SỰ KIỆN & CÔNG NGHỆ
+                            </Link>
+                        </>
+                    )}
+                    {location.pathname.startsWith("/bong-da") && categories.filter((c) => c !== "Tất cả").slice(0, 5).map((category) => (
                         <button
                             type="button"
                             key={category}

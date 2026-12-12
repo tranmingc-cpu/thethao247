@@ -65,7 +65,7 @@ function getItemNodes(xmlText: string): Element[] {
     if (!whole.querySelector('parsererror')) return Array.from(whole.querySelectorAll('item'));
 
     const good: string[] = [];
-    (xmlText.match(/<item>[\s\S]*?<\/item>/g) || []).forEach((raw) => {
+    (xmlText.match(/<item>[\s\S]*?<\/item>/g) || []).forEach((raw: string) => {
         if (!hasError(raw)) { good.push(raw); return; }
         const fixed = raw.replace('</description>', ']]></description>');
         if (!hasError(fixed)) good.push(fixed);

@@ -44,7 +44,7 @@
     background: #0284c7;
     color: #fff;
     font-size: 11px;
-    font-weight: 800;
+    font-weight: 700;
     text-transform: uppercase;
     padding: 4px 10px;
     border-radius: 3px;
@@ -53,7 +53,7 @@
 
 .detail-title {
     font-size: 28px;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.35;
     color: #111827;
     margin-bottom: 14px;
@@ -71,7 +71,7 @@
 }
 
 .detail-sapo {
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 600;
     line-height: 1.6;
     color: #334155;
@@ -98,10 +98,15 @@
 }
 
 .detail-content {
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.8;
     color: #1f2937;
     margin-bottom: 30px;
+}
+
+.detail-content strong,
+.detail-content b {
+    font-weight: 700;
 }
 
 .detail-content p {
@@ -147,7 +152,7 @@
 
 .related-title {
     font-size: 17px;
-    font-weight: 800;
+    font-weight: 700;
     color: #0284c7;
     text-transform: uppercase;
     margin-bottom: 16px;
@@ -250,7 +255,7 @@
 
 .comments-title {
     font-size: 17px;
-    font-weight: 800;
+    font-weight: 700;
     color: #0284c7;
     text-transform: uppercase;
     margin-bottom: 14px;
@@ -344,7 +349,7 @@
     border-radius: 50%;
     background: #0284c7;
     color: #fff;
-    font-weight: 800;
+    font-weight: 700;
     font-size: 14px;
     display: flex;
     align-items: center;
@@ -390,7 +395,7 @@
 
 .comment-content {
     margin: 0;
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.5;
     color: #334155;
     white-space: pre-wrap;
