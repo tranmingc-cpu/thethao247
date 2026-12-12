@@ -165,12 +165,6 @@ const Detail: React.FC<DetailProps> = ({ article, onBack, onSelectArticle, allNe
                             <p>{article.description}</p>
                         </div>
                     )}
-                    <div className="detail-original-link">
-                        <span>Bài viết được lấy từ RSS Thethao247</span>
-                        <a href={article.link} target="_blank" rel="noreferrer">
-                            Xem bài gốc trên TheThao247.vn ↗
-                        </a>
-                    </div>
                     <section className="comments-section">
                         <h3 className="comments-title">Bình luận ({comments.length})</h3>
                         {currentUser ? (

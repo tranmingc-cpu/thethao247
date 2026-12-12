@@ -190,9 +190,7 @@ const EventDetailPage: React.FC = () => {
                             )}
                             {status === "error" && (
                                 <div className="dt-notice">
-                                    Chưa lấy được toàn bộ nội dung bài. Trang vẫn hiển thị tiêu đề và phần giới thiệu từ RSS,
-                                    không thay bằng nội dung tự tạo.{" "}
-                                    <a href={url} target="_blank" rel="noreferrer">Đọc bài gốc trên thethao247 ↗</a>
+                                    Chưa lấy được toàn bộ nội dung bài. Trang vẫn hiển thị tiêu đề và phần giới thiệu tóm tắt.
                                 </div>
                             )}
 

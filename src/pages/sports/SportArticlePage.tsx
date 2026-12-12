@@ -78,12 +78,7 @@ const SportArticlePage: React.FC = () => {
                 <div className="detail-content">
                     {loading && <p>Đang tải nội dung bài viết...</p>}
                     {body && <div dangerouslySetInnerHTML={{ __html: body.html }} />}
-                    {failed && <p>Không tải được toàn văn, bạn có thể đọc đầy đủ ở bài gốc bên dưới.</p>}
-                </div>
-
-                <div className="detail-original-link">
-                    <span>Nguồn: Thể Thao 247</span>
-                    <a href={article.link} target="_blank" rel="noreferrer">Xem bài gốc ↗</a>
+                    {failed && <p>Không tải được toàn văn bài viết.</p>}
                 </div>
             </article>
         </div>
