@@ -2,7 +2,7 @@
     min-height: 60vh;
     background: #efefef;
     color: #222;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: Roboto, Arial, Helvetica, sans-serif;
 }
 
 .dt-container {
@@ -190,9 +190,9 @@
 
 .dt-share a:hover,
 .dt-share button:hover {
-    background: #254892;
-    border-color: #254892;
-    color: #fff;
+    background: #f0f0f0;
+    border-color: #d5d5d5;
+    color: #222;
 }
 
 .dt-tags {
@@ -472,7 +472,20 @@
     border: 1px solid #d5d5d5;
     font-family: inherit;
     font-size: 14px;
-    background: #fafafa;
+    background: #fff;
+    color: #333;
+    border-radius: 4px;
+}
+
+.dt-comments textarea[readonly] {
+    cursor: pointer;
+    background: #f7f9fc;
+}
+
+.dt-comment-login-note {
+    margin: 0 0 8px;
+    color: #666;
+    font-size: 13px;
 }
 
 .dt-comment-foot {
@@ -486,9 +499,41 @@
 
 .dt-comment-foot button {
     padding: 6px 14px;
-    border: 1px solid #ccc;
-    background: #eee;
+    border: 1px solid #254892;
+    border-radius: 4px;
+    background: #254892;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dt-comment-foot button:hover {
+    background: #18366f;
+}
+
+.dt-comment-list {
+    margin-top: 16px;
+}
+
+.dt-comment-item {
+    padding: 12px 0;
+    border-top: 1px solid #e5e5e5;
+}
+
+.dt-comment-item strong {
+    color: #254892;
+    margin-right: 10px;
+}
+
+.dt-comment-item time {
     color: #888;
+    font-size: 12px;
+}
+
+.dt-comment-item p {
+    margin: 6px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .dt-cards-section h2 {
@@ -723,4 +768,121 @@
     .dt-font-tools {
         justify-content: flex-start;
     }
+}
+
+
+.dt-meta-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+.dt-round-action,
+.dt-floating-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid #dedede;
+    border-radius: 50%;
+    background: #fff;
+    color: #999;
+    font-size: 21px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+.dt-facebook:hover {
+    background: #1877f2;
+    border-color: #1877f2;
+    color: #fff;
+}
+
+.dt-round-action:not(.dt-facebook):hover,
+.dt-floating-button:not(.dt-facebook):not(.dt-back-button):hover {
+    background: #fff;
+    border-color: #dedede;
+    color: #999;
+}
+
+.dt-floating-rail {
+    position: fixed;
+    z-index: 50;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.dt-floating-button {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+}
+
+.dt-back-button {
+    background: #254892;
+    border-color: #254892;
+    color: #fff;
+    font-size: 27px;
+}
+
+.dt-back-button:hover {
+    background: #d9232e;
+    border-color: #d9232e;
+    color: #fff;
+}
+
+.dt-toast {
+    position: fixed;
+    z-index: 100;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 11px 18px;
+    border-radius: 5px;
+    background: #263238;
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(0,0,0,.2);
+    font-size: 14px;
+    animation: dt-toast-in .18s ease-out;
+}
+
+@keyframes dt-toast-in {
+    from { opacity: 0; transform: translate(-50%, -8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (max-width: 1100px) {
+    .dt-floating-rail { left: 6px; }
+    .dt-floating-button { width: 38px; height: 38px; }
+}
+
+@media (max-width: 760px) {
+    .dt-floating-rail {
+        left: auto;
+        right: 10px;
+        top: auto;
+        bottom: 16px;
+        transform: none;
+        flex-direction: row;
+    }
+    .dt-floating-button { width: 40px; height: 40px; }
+    .dt-meta-actions { gap: 5px; }
+    .dt-round-action { width: 34px; height: 34px; font-size: 17px; }
+}
+
+@media print {
+    .dt-floating-rail, .dt-meta-actions, .dt-font-tools, .dt-share, .dt-side, .dt-comments, .dt-teaser, .dt-cards-section, .dt-other-related {
+        display: none !important;
+    }
+    .dt-wrap, .dt-container { background: #fff; }
+    .dt-layout { display: block; }
 }

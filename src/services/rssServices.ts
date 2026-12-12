@@ -1,28 +1,18 @@
 import { Article, RssCategory, NewsItem } from '../types/types';
 import { ALL_CATEGORIES } from '../config/categories';
+import { firstSuccess } from './firstSuccess';
 
 
-function getFeedProxyUrl(rssUrl: string): string {
-    if (typeof window !== 'undefined') {
-        const urlObj = new URL(rssUrl);
-
-        const localFeeds: Record<string, string> = {
-            '/asian-cup-2027-c176.rss': '/rss/asian-cup-2027-c176.rss',
-            '/asian-cup-c16.rss': '/rss/asian-cup-2027-c176.rss',
-            '/olympic-c199.rss': '/rss/olympic-c199.rss',
-            '/u23-chau-a-c281.rss': '/rss/u23-chau-a-c281.rss',
-            '/cong-nghe-c344.rss': '/rss/cong-nghe-c344.rss'
-        };
-
-        if (localFeeds[urlObj.pathname]) {
-            return localFeeds[urlObj.pathname];
-        }
-
-        return `/api-rss${urlObj.pathname}`;
-    }
-
-    return rssUrl;
+function getFeedProxyUrls(rssUrl: string): string[] {
+    const urlObj = new URL(rssUrl);
+    return [
+        `/api-rss${urlObj.pathname}${urlObj.search}`,
+        `https://corsproxy.io/?url=${encodeURIComponent(rssUrl)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`,
+        `https://proxy.cors.dev/${rssUrl}`
+    ];
 }
+
 function parseXmlText(xmlText: string): Document {
     const parser = new DOMParser();
     return parser.parseFromString(xmlText, 'text/xml');
@@ -65,7 +55,7 @@ function getItemNodes(xmlText: string): Element[] {
     if (!whole.querySelector('parsererror')) return Array.from(whole.querySelectorAll('item'));
 
     const good: string[] = [];
-    (xmlText.match(/<item>[\s\S]*?<\/item>/g) || []).forEach((raw: string) => {
+    (xmlText.match(/<item>[\s\S]*?<\/item>/g) || []).forEach((raw) => {
         if (!hasError(raw)) { good.push(raw); return; }
         const fixed = raw.replace('</description>', ']]></description>');
         if (!hasError(fixed)) good.push(fixed);
@@ -75,19 +65,22 @@ function getItemNodes(xmlText: string): Element[] {
 }
 
 async function fetchFeedText(rssUrl: string): Promise<string> {
-    const tryFetch = async (url: string) => {
-        const res = await fetch(url);
+    const attempts = getFeedProxyUrls(rssUrl).map(async (url) => {
+        const res = await fetch(url, { credentials: 'omit' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
-        const isXml = text.trimStart().startsWith('<?xml') || text.includes('<rss');
-        return res.ok && isXml ? text : null;
-    };
+        const validXml = /<rss[\\s>]|<channel[\\s>]/i.test(text);
+        const blocked = /cloudflare|just a moment|checking your browser|attention required/i.test(text.slice(0, 5000));
+        if (!validXml || blocked) throw new Error('Nguồn trả về không phải RSS hợp lệ');
+        return text;
+    });
 
-    const direct = await tryFetch(getFeedProxyUrl(rssUrl));
-    if (direct) return direct;
-
-    console.warn('Proxy Vite bị chặn, thử proxy dự phòng:', rssUrl);
-    const backup = await tryFetch('https://proxy.cors.dev/' + rssUrl);
-    return backup ?? '';
+    try {
+        return await firstSuccess(attempts);
+    } catch (error) {
+        console.warn('Không tải được RSS từ các nguồn online:', rssUrl, error);
+        return '';
+    }
 }
 
 export async function fetchArticlesFromCategory(
