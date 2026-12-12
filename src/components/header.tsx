@@ -94,9 +94,9 @@ const Header: React.FC<HeaderProps> = ({
                         <span>Tin nhanh thể thao 24/7 liên tục cập nhật</span>
                     </div>
                     <div className="top-bar-right">
-                        <a href="https://thethao247.vn/lich-thi-dau-bong-da-c32/" target="_blank" rel="noreferrer">Lịch thi đấu</a>
-                        <a href="https://thethao247.vn/ket-qua-bong-da-c33/" target="_blank" rel="noreferrer">Kết quả</a>
-                        <a href="https://thethao247.vn/bang-xep-hang-bong-da-c34/" target="_blank" rel="noreferrer">Bảng xếp hạng</a>
+                        <Link to="/bong-da">Lịch thi đấu</Link>
+                        <Link to="/bong-da">Kết quả</Link>
+                        <Link to="/bong-da">Bảng xếp hạng</Link>
                     </div>
                 </div>
             </div>
@@ -108,14 +108,37 @@ const Header: React.FC<HeaderProps> = ({
                     <span className="header-tagline">Mạng tin tức & Cộng đồng Thể thao số 1</span>
                 </div>
                 <div className="header-actions-area">
-                    <div className="header-search">
-                        <input
-                            type="text"
-                            placeholder="Tìm kiếm cầu thủ, giải đấu, tin chuyển nhượng..."
-                            value={search}
-                            onChange={(e) => onSearchChange(e.target.value)}
-                        />
-                        <button type="button" title="Tìm kiếm">Tìm kiếm</button>
+                    <div className="header-search-col">
+                        <div className="header-search">
+                            <input
+                                type="text"
+                                placeholder="Tìm kiếm cầu thủ, giải đấu, tin chuyển nhượng..."
+                                value={search}
+                                onChange={(e) => onSearchChange(e.target.value)}
+                            />
+                            <button type="button" title="Tìm kiếm">Tìm kiếm</button>
+                        </div>
+                        <div className="trending-tags">
+                            {[
+                                { label: "#NgoạiHạngAnh", query: "Ngoại hạng Anh" },
+                                { label: "#VLeague", query: "V-League" },
+                                { label: "#CúpC1", query: "Cúp C1" },
+                                { label: "#ChuyểnNhượng", query: "Chuyển nhượng" },
+                                { label: "#ViệtNam", query: "Việt Nam" }
+                            ].map((tag) => {
+                                const isActive = search.trim().toLowerCase() === tag.query.toLowerCase();
+                                return (
+                                    <button
+                                        key={tag.label}
+                                        type="button"
+                                        className={`trending-tag-btn ${isActive ? "active" : ""}`}
+                                        onClick={() => onSearchChange(isActive ? "" : tag.query)}
+                                    >
+                                        {tag.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
 
                     <div className="header-user-box" ref={dropdownRef}>
