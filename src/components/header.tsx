@@ -129,7 +129,6 @@ const Header: React.FC<HeaderProps> = ({
                                 }
                             }}
                         >
-                        <div className="header-search">
                             <input
                                 type="text"
                                 placeholder="Tìm kiếm cầu thủ, giải đấu, tin chuyển nhượng..."
