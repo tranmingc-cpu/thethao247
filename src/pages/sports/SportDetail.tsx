@@ -3,7 +3,6 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { SPORTS } from '../../config/sports';
 import { getAllRSSNews } from '../../services/rssServices';
 import { timeAgo } from '../../services/timeAgo';
-import ScrollToTop from './ScrollToTop';
 import { NewsItem } from '../../types/types';
 import { useDispatch } from 'react-redux';
 import { setSelectedArticle } from '../store';
@@ -154,7 +153,6 @@ const SportDetail: React.FC<SportDetailProps> = ({ search, onArticleClick }) => 
                     </div>
                 )}
             </div>
-            <ScrollToTop/>
         </div>
     );
 };

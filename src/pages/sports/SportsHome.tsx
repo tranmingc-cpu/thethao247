@@ -2,7 +2,6 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { SPORTS } from '../../config/sports';
 import { getAllRSSNews } from '../../services/rssServices';
 import { timeAgo } from '../../services/timeAgo';
-import ScrollToTop from './ScrollToTop';
 import { NewsItem } from '../../types/types';
 import { useDispatch } from 'react-redux';
 import { setSelectedArticle } from '../store';
@@ -220,7 +219,6 @@ const SportsHome: React.FC<SportsProps> = ({ search, onArticleClick }) => {
                     )}
                 </div>
             </div>
-            <ScrollToTop />
         </div>
     );
 };

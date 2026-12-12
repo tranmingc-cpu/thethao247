@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import './sports.css';
+import './ScrollToTop.css';
 
 const ScrollToTop: React.FC = () => {
     const [visible, setVisible] = useState(false);
