@@ -7,6 +7,7 @@ import { getCurrentUser } from '../../services/authService';
 import { isFavorite, toggleFavorite } from '../../services/favoriteService';
 import { getComments, addComment, deleteComment, CommentItem } from '../../services/commentService';
 import { parseArticleHtml, ArticleBody } from '../../services/articleExtract';
+import ScrollToTop from './ScrollToTop';
 import { NewsItem } from '../../types/types';
 import '../detail.css';
 
@@ -217,6 +218,7 @@ const SportArticlePage: React.FC = () => {
                     </div>
                 </section>
             </article>
+            <ScrollToTop/>
         </div>
     );
 };
