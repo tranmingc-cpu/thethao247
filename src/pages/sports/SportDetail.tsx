@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { SPORTS } from '../../config/sports';
 import { getAllRSSNews } from '../../services/rssServices';
+import { timeAgo } from '../../services/timeAgo';
 import { NewsItem } from '../../types/types';
 import { useDispatch } from 'react-redux';
 import { setSelectedArticle } from '../store';
@@ -10,13 +11,6 @@ import '../home.css';
 interface SportDetailProps {
     search: string;
     onArticleClick: (article: NewsItem) => void;
-}
-
-function formatDate(date: string | null) {
-    if (!date) return 'Vừa xong';
-    const d = new Date(date);
-    if (Number.isNaN(d.getTime())) return 'Mới cập nhật';
-    return `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')} - ${d.toLocaleDateString('vi-VN')}`;
 }
 
 const SportDetail: React.FC<SportDetailProps> = ({ search, onArticleClick }) => {
@@ -99,7 +93,7 @@ const SportDetail: React.FC<SportDetailProps> = ({ search, onArticleClick }) => 
                             <span className="hero-tag">{sport.name}</span>
                             <h1>{mainHero.title}</h1>
                             <p className="hero-desc">{mainHero.description}</p>
-                            <span className="hero-time">⏱ {formatDate(mainHero.pubDate)}</span>
+                            <span className="hero-time">⏱ {timeAgo(mainHero.pubDate)}</span>
                         </div>
                     </article>
                     <div className="hero-sub-list">
@@ -109,7 +103,7 @@ const SportDetail: React.FC<SportDetailProps> = ({ search, onArticleClick }) => 
                                 <div className="hero-sub-overlay">
                                     <span className="hero-tag">{sport.name}</span>
                                     <h3>{item.title}</h3>
-                                    <span className="hero-time">⏱ {formatDate(item.pubDate)}</span>
+                                    <span className="hero-time">⏱ {timeAgo(item.pubDate)}</span>
                                 </div>
                             </article>
                         ))}
@@ -138,7 +132,7 @@ const SportDetail: React.FC<SportDetailProps> = ({ search, onArticleClick }) => 
                                 <h3 className="news-article-title">{item.title}</h3>
                                 <p className="news-article-desc">{item.description}</p>
                                 <div className="news-article-meta">
-                                    <span>⏱ {formatDate(item.pubDate)}</span>
+                                    <span>⏱ {timeAgo(item.pubDate)}</span>
                                 </div>
                             </div>
                         </article>
