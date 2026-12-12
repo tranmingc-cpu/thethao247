@@ -129,7 +129,6 @@ const Header: React.FC<HeaderProps> = ({
                                 }
                             }}
                         >
-                        <div className="header-search">
                             <input
                                 type="text"
                                 placeholder="Tìm kiếm cầu thủ, giải đấu, tin chuyển nhượng..."
@@ -181,28 +180,6 @@ const Header: React.FC<HeaderProps> = ({
                                     </div>
                                 </div>
                             )}
-                            <button type="button" title="Tìm kiếm">Tìm kiếm</button>
-                        </div>
-                        <div className="trending-tags">
-                            {[
-                                { label: "#NgoạiHạngAnh", query: "Ngoại hạng Anh" },
-                                { label: "#VLeague", query: "V-League" },
-                                { label: "#CúpC1", query: "Cúp C1" },
-                                { label: "#ChuyểnNhượng", query: "Chuyển nhượng" },
-                                { label: "#ViệtNam", query: "Việt Nam" }
-                            ].map((tag) => {
-                                const isActive = search.trim().toLowerCase() === tag.query.toLowerCase();
-                                return (
-                                    <button
-                                        key={tag.label}
-                                        type="button"
-                                        className={`trending-tag-btn ${isActive ? "active" : ""}`}
-                                        onClick={() => onSearchChange(isActive ? "" : tag.query)}
-                                    >
-                                        {tag.label}
-                                    </button>
-                                );
-                            })}
                         </div>
                     </div>
 
