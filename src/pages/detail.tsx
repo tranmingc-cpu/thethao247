@@ -1,4 +1,7 @@
 import React, { useState, useEffect } from "react";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { setSearch } from "./store";
 import { NewsItem } from "../types/types.ts";
 import { getCurrentUser } from "../services/authService";
 import { isFavorite, toggleFavorite } from "../services/favoriteService";
@@ -19,7 +22,44 @@ const Detail: React.FC<DetailProps> = ({ article, onBack, onSelectArticle, allNe
     const [articleBody, setArticleBody] = useState<ArticleBody | null>(null);
     const [loadingBody, setLoadingBody] = useState<boolean>(false);
     const currentUser = getCurrentUser();
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
     const articleKey = article ? (article.id || article.link) : "";
+
+    const articleTags = React.useMemo(() => {
+        if (!article) return [];
+        const text = `${article.title} ${article.description} ${article.category}`.toLowerCase();
+        const tagRules: { keywords: string[]; label: string; query: string }[] = [
+            { keywords: ["ngoại hạng anh", "premier league", "arsenal", "liverpool", "chelsea", "man city", "mu "], label: "#NgoạiHạngAnh", query: "Ngoại hạng Anh" },
+            { keywords: ["v-league", "việt nam", "vff"], label: "#ViệtNam", query: "Việt Nam" },
+            { keywords: ["cúp c1", "champions league"], label: "#CúpC1", query: "Cúp C1" },
+            { keywords: ["la liga", "real madrid", "barcelona"], label: "#LaLiga", query: "La Liga" },
+            { keywords: ["chuyển nhượng", "chiêu mộ", "hợp đồng"], label: "#ChuyểnNhượng", query: "Chuyển nhượng" },
+            { keywords: ["tennis", "quần vợt", "atp", "wta"], label: "#Tennis", query: "Tennis" },
+            { keywords: ["golf", "pga"], label: "#Golf", query: "Golf" },
+            { keywords: ["bóng rổ", "nba", "vba"], label: "#BóngRổ", query: "Bóng rổ" },
+            { keywords: ["cầu lông", "bwf"], label: "#CầuLông", query: "Cầu lông" },
+            { keywords: ["bóng chuyền"], label: "#BóngChuyền", query: "Bóng chuyền" },
+            { keywords: ["võ thuật", "mma", "boxing", "ufc"], label: "#VõThuật", query: "Võ thuật" },
+            { keywords: ["pickleball"], label: "#Pickleball", query: "Pickleball" },
+            { keywords: ["esports", "lmht", "liên quân", "pubg", "valorant"], label: "#Esports", query: "Esports" },
+            { keywords: ["ô tô", "xe máy", "xe điện", "siêu xe"], label: "#Xe", query: "Xe" },
+            { keywords: ["công nghệ", "ai", "smartphone"], label: "#CôngNghệ", query: "Công nghệ" },
+            { keywords: ["sea games"], label: "#SEAGames", query: "SEA Games" },
+            { keywords: ["world cup"], label: "#WorldCup", query: "World Cup" },
+            { keywords: ["aff cup"], label: "#AFFCup", query: "AFF Cup" },
+            { keywords: ["asian cup"], label: "#AsianCup", query: "Asian Cup" },
+            { keywords: ["olympic"], label: "#Olympic", query: "Olympic" },
+            { keywords: ["u23"], label: "#U23ChâuÁ", query: "U23" }
+        ];
+        const tags = tagRules
+            .filter((rule) => rule.keywords.some((kw) => text.includes(kw)))
+            .map(({ label, query }) => ({ label, query }));
+        if (tags.length === 0 && article.category) {
+            tags.push({ label: `#${article.category.replace(/\s+/g, "")}`, query: article.category });
+        }
+        return tags;
+    }, [article]);
 
     useEffect(() => {
         if (!article) return;
@@ -165,12 +205,25 @@ const Detail: React.FC<DetailProps> = ({ article, onBack, onSelectArticle, allNe
                             <p>{article.description}</p>
                         </div>
                     )}
-                    <div className="detail-original-link">
-                        <span>Bài viết được lấy từ RSS Thethao247</span>
-                        <a href={article.link} target="_blank" rel="noreferrer">
-                            Xem bài gốc trên TheThao247.vn ↗
-                        </a>
-                    </div>
+                    {articleTags.length > 0 && (
+                        <div className="detail-tags">
+                            <span className="detail-tags-label">Thẻ:</span>
+                            {articleTags.map((tag) => (
+                                <button
+                                    key={tag.label}
+                                    type="button"
+                                    className="detail-tag-btn"
+                                    onClick={() => {
+                                        dispatch(setSearch(tag.query));
+                                        navigate("/");
+                                        window.scrollTo({ top: 0, behavior: "smooth" });
+                                    }}
+                                >
+                                    {tag.label}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                     <section className="comments-section">
                         <h3 className="comments-title">Bình luận ({comments.length})</h3>
                         {currentUser ? (

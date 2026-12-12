@@ -5,6 +5,7 @@ import AuthModal from "./authModal";
 import { getCurrentUser, logoutUser } from "../services/authService";
 import { getFavorites, removeFavorite } from "../services/favoriteService";
 import { User, NewsItem } from "../types/types";
+import { ARTICLE_TAG_RULES } from "../config/tags";
 import "./header.css";
 
 interface HeaderProps {
@@ -28,6 +29,7 @@ const Header: React.FC<HeaderProps> = ({
     const [currentUser, setCurrentUser] = useState<User | null>(null);
     const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
     const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
+    const [isTagsOpen, setIsTagsOpen] = useState<boolean>(false);
     const [favorites, setFavorites] = useState<NewsItem[]>([]);
     const [darkMode, setDarkMode] = useState<boolean>(() => localStorage.getItem("theme_mode") === "dark");
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -118,35 +120,66 @@ const Header: React.FC<HeaderProps> = ({
                 </div>
                 <div className="header-actions-area">
                     <div className="header-search-col">
-                        <div className="header-search">
+                        <form
+                            className="header-search"
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                if (location.pathname.startsWith("/chi-tiet")) {
+                                    navigate("/");
+                                }
+                            }}
+                        >
                             <input
                                 type="text"
                                 placeholder="Tìm kiếm cầu thủ, giải đấu, tin chuyển nhượng..."
                                 value={search}
                                 onChange={(e) => onSearchChange(e.target.value)}
                             />
-                            <button type="button" title="Tìm kiếm">Tìm kiếm</button>
-                        </div>
-                        <div className="trending-tags">
-                            {[
-                                { label: "#NgoạiHạngAnh", query: "Ngoại hạng Anh" },
-                                { label: "#VLeague", query: "V-League" },
-                                { label: "#CúpC1", query: "Cúp C1" },
-                                { label: "#ChuyểnNhượng", query: "Chuyển nhượng" },
-                                { label: "#ViệtNam", query: "Việt Nam" }
-                            ].map((tag) => {
-                                const isActive = search.trim().toLowerCase() === tag.query.toLowerCase();
-                                return (
-                                    <button
-                                        key={tag.label}
-                                        type="button"
-                                        className={`trending-tag-btn ${isActive ? "active" : ""}`}
-                                        onClick={() => onSearchChange(isActive ? "" : tag.query)}
-                                    >
-                                        {tag.label}
-                                    </button>
-                                );
-                            })}
+                            {search && (
+                                <button
+                                    type="button"
+                                    className="btn-clear-search"
+                                    title="Xóa tìm kiếm"
+                                    onClick={() => onSearchChange("")}
+                                >
+                                    ×
+                                </button>
+                            )}
+                            <button type="submit" title="Tìm kiếm">Tìm kiếm</button>
+                        </form>
+                        <div className="tags-dropdown-wrapper">
+                            <button
+                                type="button"
+                                className={`btn-tags-toggle ${isTagsOpen ? "open" : ""}`}
+                                onClick={() => setIsTagsOpen((prev) => !prev)}
+                            >
+                                Tag # {isTagsOpen ? "▴" : "▾"}
+                            </button>
+                            {isTagsOpen && (
+                                <div className="trending-tags-box">
+                                    <div className="trending-tags">
+                                        {ARTICLE_TAG_RULES.map((tag) => {
+                                            const isActive = search.trim().toLowerCase() === tag.query.toLowerCase();
+                                            return (
+                                                <button
+                                                    key={tag.label}
+                                                    type="button"
+                                                    className={`trending-tag-btn ${isActive ? "active" : ""}`}
+                                                    onClick={() => {
+                                                        onSearchChange(isActive ? "" : tag.query);
+                                                        setIsTagsOpen(false);
+                                                        if (location.pathname.startsWith("/chi-tiet")) {
+                                                            navigate("/");
+                                                        }
+                                                    }}
+                                                >
+                                                    {tag.label}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
 
