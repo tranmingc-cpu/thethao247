@@ -24,6 +24,7 @@ import SportArticlePage from "./pages/sports/SportArticlePage";
 import { NewsItem } from "./types/types";
 import { FootBall } from "./config/football";
 import { getLiveCategoriesFromHomeRSS } from "./services/rssServices";
+import ScrollToTop from "./components/ScrollToTop";
 
 const AppContent: React.FC = () => {
     const dispatch = useDispatch<AppDispatch>();
@@ -163,6 +164,7 @@ const AppContent: React.FC = () => {
             </Routes>
 
             <Footer />
+            <ScrollToTop/>
         </div>
     );
 };

@@ -5,6 +5,7 @@ import AuthModal from "./authModal";
 import { getCurrentUser, logoutUser } from "../services/authService";
 import { getFavorites, removeFavorite } from "../services/favoriteService";
 import { User, NewsItem } from "../types/types";
+import { ARTICLE_TAG_RULES } from "../config/tags";
 import "./header.css";
 
 interface HeaderProps {
@@ -28,8 +29,18 @@ const Header: React.FC<HeaderProps> = ({
     const [currentUser, setCurrentUser] = useState<User | null>(null);
     const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
     const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
+    const [isTagsOpen, setIsTagsOpen] = useState<boolean>(false);
     const [favorites, setFavorites] = useState<NewsItem[]>([]);
+    const [darkMode, setDarkMode] = useState<boolean>(() => localStorage.getItem("theme_mode") === "dark");
     const dropdownRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        document.documentElement.setAttribute("data-theme", darkMode ? "dark" : "light");
+        try {
+            localStorage.setItem("theme_mode", darkMode ? "dark" : "light");
+        } catch {
+        }
+    }, [darkMode]);
 
     const loadFavorites = (userId?: string) => {
         setFavorites(getFavorites(userId));
@@ -109,6 +120,15 @@ const Header: React.FC<HeaderProps> = ({
                 </div>
                 <div className="header-actions-area">
                     <div className="header-search-col">
+                        <form
+                            className="header-search"
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                if (location.pathname.startsWith("/chi-tiet")) {
+                                    navigate("/");
+                                }
+                            }}
+                        >
                         <div className="header-search">
                             <input
                                 type="text"
@@ -116,6 +136,51 @@ const Header: React.FC<HeaderProps> = ({
                                 value={search}
                                 onChange={(e) => onSearchChange(e.target.value)}
                             />
+                            {search && (
+                                <button
+                                    type="button"
+                                    className="btn-clear-search"
+                                    title="Xóa tìm kiếm"
+                                    onClick={() => onSearchChange("")}
+                                >
+                                    ×
+                                </button>
+                            )}
+                            <button type="submit" title="Tìm kiếm">Tìm kiếm</button>
+                        </form>
+                        <div className="tags-dropdown-wrapper">
+                            <button
+                                type="button"
+                                className={`btn-tags-toggle ${isTagsOpen ? "open" : ""}`}
+                                onClick={() => setIsTagsOpen((prev) => !prev)}
+                            >
+                                Tag # {isTagsOpen ? "▴" : "▾"}
+                            </button>
+                            {isTagsOpen && (
+                                <div className="trending-tags-box">
+                                    <div className="trending-tags">
+                                        {ARTICLE_TAG_RULES.map((tag) => {
+                                            const isActive = search.trim().toLowerCase() === tag.query.toLowerCase();
+                                            return (
+                                                <button
+                                                    key={tag.label}
+                                                    type="button"
+                                                    className={`trending-tag-btn ${isActive ? "active" : ""}`}
+                                                    onClick={() => {
+                                                        onSearchChange(isActive ? "" : tag.query);
+                                                        setIsTagsOpen(false);
+                                                        if (location.pathname.startsWith("/chi-tiet")) {
+                                                            navigate("/");
+                                                        }
+                                                    }}
+                                                >
+                                                    {tag.label}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
                             <button type="button" title="Tìm kiếm">Tìm kiếm</button>
                         </div>
                         <div className="trending-tags">
@@ -141,6 +206,13 @@ const Header: React.FC<HeaderProps> = ({
                         </div>
                     </div>
 
+                    <button
+                        type="button"
+                        className="btn-theme-toggle"
+                        onClick={() => setDarkMode((prev) => !prev)}
+                        title={darkMode ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối"} >
+                        {darkMode ? "☀️" : "🌙"}
+                    </button>
                     <div className="header-user-box" ref={dropdownRef}>
                         {currentUser ? (
                             <div className="user-dropdown-wrapper">
