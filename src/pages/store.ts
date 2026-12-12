@@ -11,9 +11,18 @@ export interface NewsState {
     search: string;
 }
 
+function loadSavedArticle(): NewsItem | null {
+    try {
+        const raw = sessionStorage.getItem("selected_article");
+        return raw ? JSON.parse(raw) : null;
+    } catch {
+        return null;
+    }
+}
+
 const initialState: NewsState = {
     items: [],
-    selectedArticle: null,
+    selectedArticle: loadSavedArticle(),
     loading: false,
     error: null,
     selectedCategory: "Tất cả",
@@ -39,6 +48,14 @@ const newsSlice = createSlice({
         },
         setSelectedArticle: (state, action: PayloadAction<NewsItem | null>) => {
             state.selectedArticle = action.payload;
+            try {
+                if (action.payload) {
+                    sessionStorage.setItem("selected_article", JSON.stringify(action.payload));
+                } else {
+                    sessionStorage.removeItem("selected_article");
+                }
+            } catch {
+            }
         }
     },
     extraReducers: (builder) => {

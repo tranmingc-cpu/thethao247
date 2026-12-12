@@ -5,6 +5,7 @@ import { timeAgo } from '../../services/timeAgo';
 import { NewsItem } from '../../types/types';
 import { useDispatch } from 'react-redux';
 import { setSelectedArticle } from '../store';
+import Pagination from '../../components/Pagination';
 import '../home.css';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -34,10 +35,11 @@ const SportsHome: React.FC<SportsProps> = ({ search, onArticleClick }) => {
         });
     }, []);
 
-    const [visibleCount, setVisibleCount] = useState<number>(8);
+    const [currentPage, setCurrentPage] = useState<number>(1);
+    const PAGE_SIZE = 8;
 
     useEffect(() => {
-        setVisibleCount(8);
+        setCurrentPage(1);
     }, [selectedSport, search, sortBy]);
 
     const filteredNews = useMemo(() => {
@@ -175,7 +177,7 @@ const SportsHome: React.FC<SportsProps> = ({ search, onArticleClick }) => {
                     </div>
 
                     <div className="news-feed-list">
-                        {filteredNews.slice(0, visibleCount).map((item, idx) => (
+                        {filteredNews.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map((item, idx) => (
                             <article
                                 className="news-article-row"
                                 key={item.id || idx}
@@ -206,17 +208,11 @@ const SportsHome: React.FC<SportsProps> = ({ search, onArticleClick }) => {
                             </div>
                         )}
                     </div>
-                    {filteredNews.length > visibleCount && (
-                        <div className="load-more-box">
-                            <button
-                                type="button"
-                                className="btn-load-more"
-                                onClick={() => setVisibleCount((p) => p + 8)}
-                            >
-                                Xem thêm tin tức ▾
-                            </button>
-                        </div>
-                    )}
+                    <Pagination
+                        currentPage={currentPage}
+                        totalPages={Math.ceil(filteredNews.length / PAGE_SIZE)}
+                        onPageChange={setCurrentPage}
+                    />
                 </div>
             </div>
         </div>
