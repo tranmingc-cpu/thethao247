@@ -89,15 +89,6 @@ const Footer: React.FC = () => {
                 </div>
             </div>
 
-            <div className="footer-tags-bar">
-                <div className="footer-container">
-                    <div className="tags-wrapper">
-                        <a href="#!" className="tag-btn">Latest</a>
-                        <a href="#!" className="tag-btn">Công nghệ</a>
-                    </div>
-                </div>
-            </div>
-
             <div className="footer-info-section">
                 <div className="footer-container">
                     <div className="footer-info-grid">

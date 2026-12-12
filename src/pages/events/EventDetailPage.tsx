@@ -5,6 +5,8 @@ import { fetchArticleHtml } from "../../services/articleService";
 import { ArticleBody, parseArticleHtml } from "../../services/articleExtract";
 import { EventArticle, loadEventFeeds } from "../../services/eventRssService";
 import { getCurrentUser } from "../../services/authService";
+import AuthModal from "../../components/authModal";
+import { User } from "../../types/types";
 import { isFavorite, toggleFavorite } from "../../services/favoriteService";
 import { NewsItem, RssCategory } from "../../types/types";
 import { authorInitial, avatarColor, detailPath, formatDateTime } from "./utils";
@@ -30,7 +32,16 @@ const EventDetailPage: React.FC = () => {
     const navigate = useNavigate();
     const url = params.get("url") || "";
     const state = (location.state as ArticleState | null) ?? null;
-    const currentUser = getCurrentUser();
+    const [currentUser, setCurrentUser] = useState<User | null>(() => getCurrentUser());
+    const [authOpen, setAuthOpen] = useState<boolean>(false);
+    const [commentText, setCommentText] = useState<string>("");
+    const [comments, setComments] = useState<Array<{ id: string; user: string; text: string; createdAt: string }>>(() => {
+        try {
+            return JSON.parse(localStorage.getItem("event-comments-" + url) || "[]");
+        } catch {
+            return [];
+        }
+    });
 
     const [body, setBody] = useState<ArticleBody | null>(null);
     const [status, setStatus] = useState<Status>("loading");
@@ -38,6 +49,15 @@ const EventDetailPage: React.FC = () => {
     const [copied, setCopied] = useState<boolean>(false);
     const [saved, setSaved] = useState<boolean>(false);
     const [bodyFontSize, setBodyFontSize] = useState<number>(17);
+
+    useEffect(() => {
+        try {
+            setComments(JSON.parse(localStorage.getItem("event-comments-" + url) || "[]"));
+        } catch {
+            setComments([]);
+        }
+        setCommentText("");
+    }, [url]);
 
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -83,8 +103,19 @@ const EventDetailPage: React.FC = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [url]);
 
-    const currentId = state?.id ?? "";
-    const topics = state?.topics ?? [];
+    const normalizedCurrentUrl = (value: string) => {
+        try {
+            const parsed = new URL(value);
+            return parsed.origin + parsed.pathname.replace(/\/$/, "");
+        } catch {
+            return value.replace(/\/$/, "");
+        }
+    };
+    const currentArticle = state ?? pool.find((article) =>
+        normalizedCurrentUrl(article.link) === normalizedCurrentUrl(url)
+    );
+    const currentId = currentArticle?.id ?? "";
+    const topics = currentArticle?.topics ?? [];
 
     const others = useMemo(
         () => pool.filter((a) => a.link !== url && a.id !== currentId),
@@ -123,7 +154,6 @@ const EventDetailPage: React.FC = () => {
     const topic = topics[0] || "Sự kiện";
 
     const fbLink = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
-    const xLink = "https://twitter.com/intent/tweet?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(title);
 
     const toggleSave = () => {
         if (!currentUser) {
@@ -144,12 +174,51 @@ const EventDetailPage: React.FC = () => {
 
     const copyLink = async () => {
         try {
-            await navigator.clipboard.writeText(url);
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(url);
+            } else {
+                const field = document.createElement("textarea");
+                field.value = url;
+                field.style.position = "fixed";
+                field.style.opacity = "0";
+                document.body.appendChild(field);
+                field.select();
+                const copiedSuccessfully = document.execCommand("copy");
+                field.remove();
+                if (!copiedSuccessfully) throw new Error("Không thể sao chép");
+            }
             setCopied(true);
-            setTimeout(() => setCopied(false), 1800);
+            window.setTimeout(() => setCopied(false), 2200);
         } catch {
-
+            setCopied(false);
         }
+    };
+
+    const goBackToListing = () => {
+        navigate(pageForTopic(topic), { replace: true });
+    };
+
+    const printArticle = () => window.print();
+
+    const handleCommentSubmit = () => {
+        if (!currentUser) {
+            setAuthOpen(true);
+            return;
+        }
+        const text = commentText.trim();
+        if (text === "") return;
+        const next = [
+            ...comments,
+            {
+                id: `comment_${Date.now()}`,
+                user: currentUser.fullName || currentUser.username,
+                text,
+                createdAt: new Date().toISOString(),
+            },
+        ];
+        setComments(next);
+        localStorage.setItem("event-comments-" + url, JSON.stringify(next));
+        setCommentText("");
     };
 
     const handleArticleBodyClick = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -176,6 +245,12 @@ const EventDetailPage: React.FC = () => {
 
     return (
         <div className="dt-wrap">
+            <nav className="dt-floating-rail" aria-label="Chia sẻ và điều hướng">
+                <a className="dt-floating-button dt-facebook" href={fbLink} target="_blank" rel="noreferrer" aria-label="Chia sẻ Facebook" title="Facebook">f</a>
+                <button className="dt-floating-button" type="button" onClick={printArticle} aria-label="In bài viết" title="In bài viết">⎙</button>
+                <button className="dt-floating-button dt-back-button" type="button" onClick={goBackToListing} aria-label="Quay lại chuyên mục" title="Quay lại chuyên mục">←</button>
+            </nav>
+            {copied && <div className="dt-toast" role="status">Đã sao chép link bài viết</div>}
             <div className="dt-container">
                 <nav className="dt-breadcrumb">
                     <Link to="/">Trang chủ</Link> <span>›</span> <Link to={pageForTopic(topic)}>{topic}</Link>{" "}
@@ -211,6 +286,10 @@ const EventDetailPage: React.FC = () => {
                                     <button type="button" onClick={() => setBodyFontSize(17)} aria-label="Cỡ chữ mặc định">A</button>
                                     <button type="button" onClick={() => setBodyFontSize((size) => Math.min(22, size + 1))} aria-label="Tăng cỡ chữ">A+</button>
                                 </div>
+                                <div className="dt-meta-actions">
+                                    <a className="dt-round-action dt-facebook" href={fbLink} target="_blank" rel="noreferrer" aria-label="Chia sẻ Facebook" title="Facebook">f</a>
+                                    <button className="dt-round-action" type="button" onClick={printArticle} aria-label="In bài viết" title="In bài viết">⎙</button>
+                                </div>
                             </div>
 
                             {lead !== "" && <p className="dt-lead">{lead}</p>}
@@ -226,19 +305,15 @@ const EventDetailPage: React.FC = () => {
                             )}
                             {status === "error" && (
                                 <div className="dt-notice">
-                                    Chưa lấy được toàn bộ nội dung bài. Trang vẫn hiển thị tiêu đề và phần giới thiệu từ RSS,
-                                    không thay bằng nội dung tự tạo.{" "}
-                                    <a href={url} target="_blank" rel="noreferrer">Đọc bài gốc trên thethao247 ↗</a>
+                                    Chưa lấy được toàn bộ nội dung bài. Trang vẫn hiển thị tiêu đề và phần giới thiệu tóm tắt.
                                 </div>
                             )}
 
                             <div className="dt-share">
                                 <span>Chia sẻ:</span>
                                 <a href={fbLink} target="_blank" rel="noreferrer">Facebook</a>
-                                <a href={xLink} target="_blank" rel="noreferrer">X</a>
-                                <button type="button" onClick={copyLink}>
-                                    {copied ? "Đã chép link" : "Sao chép link"}
-                                </button>
+                                <button type="button" onClick={printArticle}>In bài viết</button>
+                                <button type="button" onClick={copyLink}>Sao chép link</button>
                             </div>
                         </article>
 
@@ -260,11 +335,31 @@ const EventDetailPage: React.FC = () => {
 
                         <section className="dt-comments">
                             <h3>Ý kiến bạn đọc</h3>
-                            <textarea aria-label="Nội dung bình luận" placeholder="Mời bạn để lại bình luận..." rows={3} disabled />
+                            {!currentUser && <p className="dt-comment-login-note">Bạn cần đăng nhập để tham gia bình luận.</p>}
+                            <textarea
+                                aria-label="Nội dung bình luận"
+                                placeholder={currentUser ? "Mời bạn để lại bình luận..." : "Nhấn vào đây để đăng nhập và bình luận..."}
+                                rows={3}
+                                value={commentText}
+                                readOnly={!currentUser}
+                                onClick={() => { if (!currentUser) setAuthOpen(true); }}
+                                onChange={(event) => setCommentText(event.target.value)}
+                            />
                             <div className="dt-comment-foot">
-                                <span>Vui lòng đăng nhập để tham gia bình luận.</span>
-                                <button type="button" disabled>Gửi bình luận</button>
+                                <span>{currentUser ? `Đang bình luận với tài khoản ${currentUser.username}` : "Chưa đăng nhập? Đăng nhập để gửi bình luận."}</span>
+                                <button type="button" onClick={handleCommentSubmit}>Gửi bình luận</button>
                             </div>
+                            {comments.length > 0 && (
+                                <div className="dt-comment-list">
+                                    {comments.map((comment) => (
+                                        <article className="dt-comment-item" key={comment.id}>
+                                            <strong>{comment.user}</strong>
+                                            <time>{formatDateTime(comment.createdAt)}</time>
+                                            <p>{comment.text}</p>
+                                        </article>
+                                    ))}
+                                </div>
+                            )}
                         </section>
 
                         {cards.length > 0 && (
@@ -339,6 +434,14 @@ const EventDetailPage: React.FC = () => {
                     </aside>
                 </div>
             </div>
+            <AuthModal
+                isOpen={authOpen}
+                onClose={() => setAuthOpen(false)}
+                onAuthSuccess={(user) => {
+                    setCurrentUser(user);
+                    setAuthOpen(false);
+                }}
+            />
         </div>
     );
 };

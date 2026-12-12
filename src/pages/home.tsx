@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import { getAllRSSNews } from "../services/rssServices";
 import { ALL_CATEGORIES } from "../config/categories";
 import { NewsItem } from "../types/types";
+import Pagination from "../components/Pagination";
 import "./home.css";
 interface HomeProps {
     search: string;
@@ -10,12 +11,13 @@ const Home: React.FC<HomeProps> = ({ search, onArticleClick }) => {
     const [allNews, setAllNews] = useState<NewsItem[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [selectedGroup, setSelectedGroup] = useState<string>("Tất cả");
-    const [visibleCount, setVisibleCount] = useState<number>(10);
+    const [currentPage, setCurrentPage] = useState<number>(1);
     const [sortBy, setSortBy] = useState<"latest" | "oldest">("latest");
+    const PAGE_SIZE = 10;
 
     useEffect(() => {
-        setVisibleCount(10);
-    }, [selectedGroup, search]);
+        setCurrentPage(1);
+    }, [selectedGroup, search, sortBy]);
     useEffect(() => {
         setLoading(true);
         getAllRSSNews(ALL_CATEGORIES).then((items) => {
@@ -57,7 +59,9 @@ const Home: React.FC<HomeProps> = ({ search, onArticleClick }) => {
     const mainHero = filteredNews[0];
     const subHero = filteredNews.slice(1, 3);
     const quickStrip = filteredNews.slice(3, 6);
-    const streamNews = filteredNews.slice(6, 6 + visibleCount);
+    const feedItems = filteredNews.slice(6);
+    const totalPages = Math.ceil(feedItems.length / PAGE_SIZE);
+    const streamNews = feedItems.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
     const trendingNews = allNews.slice(0, 5);
     function formatDate(date: string | null) {
         if (!date) return "Vừa xong";
@@ -232,16 +236,11 @@ const Home: React.FC<HomeProps> = ({ search, onArticleClick }) => {
                                 </p>
                             )}
                         </div>
-                        {filteredNews.length > 6 + visibleCount && (
-                            <div className="load-more-box">
-                                <button
-                                    type="button"
-                                    className="btn-load-more"
-                                    onClick={() => setVisibleCount((prev) => prev + 10)}>
-                                    Xem thêm tin tức ▾
-                                </button>
-                            </div>
-                        )}
+                        <Pagination
+                            currentPage={currentPage}
+                            totalPages={totalPages}
+                            onPageChange={setCurrentPage}
+                        />
                     </div>
                     <aside className="sidebar-wrapper">
                         <div className="sidebar-card">
