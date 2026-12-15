@@ -16,6 +16,36 @@ const PROXY_URLS: ((url: string) => string)[] = [
 const CHALLENGE_RE = /cf-chl|challenge-platform|Just a moment\.\.\.|Attention Required!/i;
 
 const cache = new Map<string, Promise<string>>();
+const LS_ARTICLES_KEY = "cached_articles_html";
+const LS_ARTICLES_LIMIT = 20;
+
+function getLocalArticleHtml(url: string): string | null {
+    try {
+        const raw = localStorage.getItem(LS_ARTICLES_KEY);
+        if (!raw) return null;
+        const map: Record<string, string> = JSON.parse(raw);
+        return map[url] || null;
+    } catch {
+        return null;
+    }
+}
+
+function saveLocalArticleHtml(url: string, html: string): void {
+    try {
+        const raw = localStorage.getItem(LS_ARTICLES_KEY);
+        const map: Record<string, string> = raw ? JSON.parse(raw) : {};
+        delete map[url];
+        map[url] = html;
+        const keys = Object.keys(map);
+        if (keys.length > LS_ARTICLES_LIMIT) {
+            for (let i = 0; i < keys.length - LS_ARTICLES_LIMIT; i++) {
+                delete map[keys[i]];
+            }
+        }
+        localStorage.setItem(LS_ARTICLES_KEY, JSON.stringify(map));
+    } catch {
+    }
+}
 
 function isAllowedArticleUrl(value: string): boolean {
     try {
@@ -49,12 +79,20 @@ export function fetchArticleHtml(url: string): Promise<string> {
     if (!isAllowedArticleUrl(url)) {
         return Promise.reject(new Error("Địa chỉ bài viết không hợp lệ"));
     }
+    const localHtml = getLocalArticleHtml(url);
+    if (localHtml) return Promise.resolve(localHtml);
+
     const cached = cache.get(url);
     if (cached) return cached;
 
-    const promise = firstSuccess(PROXY_URLS.map((make) => attempt(make, url))).catch((error: unknown) => {
-        throw new Error("Không tải được bài viết (" + (error instanceof Error ? error.message : String(error)) + ")");
-    });
+    const promise = firstSuccess(PROXY_URLS.map((make) => attempt(make, url)))
+        .then((html) => {
+            saveLocalArticleHtml(url, html);
+            return html;
+        })
+        .catch((error: unknown) => {
+            throw new Error("Không tải được bài viết (" + (error instanceof Error ? error.message : String(error)) + ")");
+        });
 
     promise.catch(() => cache.delete(url));
     if (cache.size >= CACHE_LIMIT) cache.clear();

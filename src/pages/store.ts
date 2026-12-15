@@ -11,9 +11,18 @@ export interface NewsState {
     search: string;
 }
 
+function loadSavedNews(): NewsItem[] {
+    try {
+        const raw = localStorage.getItem("cached_all_news");
+        return raw ? JSON.parse(raw) : [];
+    } catch {
+        return [];
+    }
+}
+
 function loadSavedArticle(): NewsItem | null {
     try {
-        const raw = sessionStorage.getItem("selected_article");
+        const raw = localStorage.getItem("selected_article");
         return raw ? JSON.parse(raw) : null;
     } catch {
         return null;
@@ -21,7 +30,7 @@ function loadSavedArticle(): NewsItem | null {
 }
 
 const initialState: NewsState = {
-    items: [],
+    items: loadSavedNews(),
     selectedArticle: loadSavedArticle(),
     loading: false,
     error: null,
@@ -50,9 +59,9 @@ const newsSlice = createSlice({
             state.selectedArticle = action.payload;
             try {
                 if (action.payload) {
-                    sessionStorage.setItem("selected_article", JSON.stringify(action.payload));
+                    localStorage.setItem("selected_article", JSON.stringify(action.payload));
                 } else {
-                    sessionStorage.removeItem("selected_article");
+                    localStorage.removeItem("selected_article");
                 }
             } catch {
             }
@@ -67,6 +76,10 @@ const newsSlice = createSlice({
             .addCase(fetchNews.fulfilled, (state, action) => {
                 state.loading = false;
                 state.items = action.payload;
+                try {
+                    localStorage.setItem("cached_all_news", JSON.stringify(action.payload));
+                } catch {
+                }
             })
             .addCase(fetchNews.rejected, (state, action) => {
                 state.loading = false;
