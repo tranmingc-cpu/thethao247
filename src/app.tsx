@@ -23,6 +23,7 @@ import EventDetailPage from "./pages/events/EventDetailPage";
 import SportArticlePage from "./pages/sports/SportArticlePage";
 import { NewsItem } from "./types/types";
 import { FootBall } from "./config/football";
+import { ALL_CATEGORIES } from "./config/categories";
 import { getLiveCategoriesFromHomeRSS } from "./services/rssServices";
 import ScrollToTop from "./components/ScrollToTop";
 
@@ -36,13 +37,18 @@ const AppContent: React.FC = () => {
     const [dynamicCats, setDynamicCats] = useState<string[]>([]);
 
     useEffect(() => {
-        dispatch(fetchNews(FootBall));
+        dispatch(fetchNews(ALL_CATEGORIES));
         getLiveCategoriesFromHomeRSS().then((cats) => {
             if (cats && cats.length > 0) {
                 setDynamicCats(cats);
             }
         });
     }, [dispatch]);
+
+    const footballNews = useMemo(() => {
+        const fbNames = new Set(FootBall.map((c) => c.name));
+        return news.filter((item) => !item.category || fbNames.has(item.category));
+    }, [news]);
 
     const categories = useMemo(() => {
         const list = dynamicCats.length > 0 ? dynamicCats : FootBall.map((cat) => cat.name);
@@ -98,6 +104,7 @@ const AppContent: React.FC = () => {
                     path="/"
                     element={
                         <Home
+                            news={news}
                             search={search}
                             onArticleClick={handleArticleClick}
                         />
@@ -107,7 +114,7 @@ const AppContent: React.FC = () => {
                     path="/bong-da"
                     element={
                         <Football
-                            news={news}
+                            news={footballNews}
                             selectedCategory={selectedCategory}
                             onSelectCategory={handleSelectCategory}
                             search={search}

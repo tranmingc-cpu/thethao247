@@ -5,11 +5,13 @@ import { NewsItem } from "../types/types";
 import Pagination from "../components/Pagination";
 import "./home.css";
 interface HomeProps {
+    news?: NewsItem[];
     search: string;
-    onArticleClick: (article: NewsItem) => void;}
-const Home: React.FC<HomeProps> = ({ search, onArticleClick }) => {
-    const [allNews, setAllNews] = useState<NewsItem[]>([]);
-    const [loading, setLoading] = useState<boolean>(true);
+    onArticleClick: (article: NewsItem) => void;
+}
+const Home: React.FC<HomeProps> = ({ news, search, onArticleClick }) => {
+    const [allNews, setAllNews] = useState<NewsItem[]>(news || []);
+    const [loading, setLoading] = useState<boolean>(!(news && news.length > 0));
     const [selectedGroup, setSelectedGroup] = useState<string>("Tất cả");
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [sortBy, setSortBy] = useState<"latest" | "oldest">("latest");
@@ -19,12 +21,17 @@ const Home: React.FC<HomeProps> = ({ search, onArticleClick }) => {
         setCurrentPage(1);
     }, [selectedGroup, search, sortBy]);
     useEffect(() => {
+        if (news && news.length > 0) {
+            setAllNews(news);
+            setLoading(false);
+            return;
+        }
         setLoading(true);
         getAllRSSNews(ALL_CATEGORIES).then((items) => {
             setAllNews(items);
             setLoading(false);
         });
-    }, []);
+    }, [news]);
     const filteredNews = useMemo(() => {
         let result = allNews.filter((item) => {
             let matchGroup = true;
